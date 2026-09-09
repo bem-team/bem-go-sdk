@@ -326,11 +326,15 @@ type CallInputBatchFilesInput struct {
 	ItemReferenceID string `json:"itemReferenceID"`
 	// Presigned S3 URL for the file
 	S3URL string `json:"s3URL"`
+	// Caller-supplied label for this document (max 1000 characters), echoed back from
+	// the request.
+	Tag string `json:"tag"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		InputType       respjson.Field
 		ItemReferenceID respjson.Field
 		S3URL           respjson.Field
+		Tag             respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`

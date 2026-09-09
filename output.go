@@ -2125,12 +2125,16 @@ type EventJoinItem struct {
 	ItemReferenceID string `json:"itemReferenceID" api:"required"`
 	// The presigned S3 URL of the file that was joined.
 	S3URL string `json:"s3URL"`
+	// Caller-supplied label for this document (max 1000 characters), echoed back from
+	// the request.
+	Tag string `json:"tag"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ItemCount       respjson.Field
 		ItemOffset      respjson.Field
 		ItemReferenceID respjson.Field
 		S3URL           respjson.Field
+		Tag             respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
 	} `json:"-"`

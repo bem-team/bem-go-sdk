@@ -265,7 +265,8 @@ func (r *WorkflowService) Delete(ctx context.Context, workflowName string, opts 
 //
 //   - **Multipart form** (`multipart/form-data`): attach the file directly via the
 //     `file` or `files` fields. Set `wait` in the form body to control synchronous
-//     behaviour.
+//     behaviour. For `files`, an optional `tags` field labels each file, aligned
+//     positionally by index.
 //   - **JSON** (`application/json`): base64-encode the file content and set it in
 //     `input.singleFile.inputContent` or `input.batchFiles.inputs[*].inputContent`.
 //     Pass `wait=true` as a query parameter to control synchronous behaviour.
@@ -1128,6 +1129,10 @@ type WorkflowCallParamsInputBatchFilesInput struct {
 	// "xlsx", "xml".
 	InputType       InputType         `json:"inputType,omitzero" api:"required"`
 	ItemReferenceID param.Opt[string] `json:"itemReferenceID,omitzero"`
+	// Caller-supplied label for this document (e.g. "invoice", "purchase_order"),
+	// shown to the model to help it tell inputs apart. Currently used by Join
+	// functions.
+	Tag param.Opt[string] `json:"tag,omitzero"`
 	paramObj
 }
 

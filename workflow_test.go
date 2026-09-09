@@ -226,6 +226,7 @@ func TestWorkflowCallWithOptionalParams(t *testing.T) {
 						InputContent:    "inputContent",
 						InputType:       bem.InputTypeCsv,
 						ItemReferenceID: bem.String("itemReferenceID"),
+						Tag:             bem.String("tag"),
 					}},
 				},
 				SingleFile: bem.FileInputParam{

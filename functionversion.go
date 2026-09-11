@@ -100,7 +100,7 @@ func (r *FunctionVersionService) List(ctx context.Context, functionName string, 
 // [FunctionVersionTransform], [FunctionVersionExtract], [FunctionVersionAnalyze],
 // [FunctionVersionClassify], [FunctionVersionSend], [FunctionVersionSplit],
 // [FunctionVersionJoin], [FunctionVersionEnrich], [FunctionVersionPayloadShaping],
-// [FunctionVersionParse], [FunctionVersionRender].
+// [FunctionVersionParse], [FunctionVersionRender], [FunctionVersionEvaluation].
 //
 // Use the [FunctionVersionUnion.AsAny] method to switch on the variant.
 //
@@ -113,7 +113,7 @@ type FunctionVersionUnion struct {
 	OutputSchemaName       string `json:"outputSchemaName"`
 	TabularChunkingEnabled bool   `json:"tabularChunkingEnabled"`
 	// Any of "transform", "extract", "analyze", "classify", "send", "split", "join",
-	// "enrich", "payload_shaping", "parse", "render".
+	// "enrich", "payload_shaping", "parse", "render", "evaluation".
 	Type       string `json:"type"`
 	VersionNum int64  `json:"versionNum"`
 	// This field is from variant [FunctionVersionTransform].
@@ -159,7 +159,9 @@ type FunctionVersionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionVersionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	JSON         struct {
+	// This field is from variant [FunctionVersionEvaluation].
+	EvaluationVersion string `json:"evaluationVersion"`
+	JSON              struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -193,6 +195,7 @@ type FunctionVersionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
+		EvaluationVersion       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -214,6 +217,7 @@ func (FunctionVersionEnrich) implFunctionVersionUnion()         {}
 func (FunctionVersionPayloadShaping) implFunctionVersionUnion() {}
 func (FunctionVersionParse) implFunctionVersionUnion()          {}
 func (FunctionVersionRender) implFunctionVersionUnion()         {}
+func (FunctionVersionEvaluation) implFunctionVersionUnion()     {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -229,6 +233,7 @@ func (FunctionVersionRender) implFunctionVersionUnion()         {}
 //	case bem.FunctionVersionPayloadShaping:
 //	case bem.FunctionVersionParse:
 //	case bem.FunctionVersionRender:
+//	case bem.FunctionVersionEvaluation:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -256,6 +261,8 @@ func (u FunctionVersionUnion) AsAny() anyFunctionVersion {
 		return u.AsParse()
 	case "render":
 		return u.AsRender()
+	case "evaluation":
+		return u.AsEvaluation()
 	}
 	return nil
 }
@@ -311,6 +318,11 @@ func (u FunctionVersionUnion) AsParse() (v FunctionVersionParse) {
 }
 
 func (u FunctionVersionUnion) AsRender() (v FunctionVersionRender) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionVersionUnion) AsEvaluation() (v FunctionVersionEvaluation) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -962,6 +974,51 @@ type FunctionVersionRender struct {
 // Returns the unmodified JSON received from the API
 func (r FunctionVersionRender) RawJSON() string { return r.JSON.raw }
 func (r *FunctionVersionRender) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A version of an evaluation function that grades another function's output
+// against schema-defined ground truth signals.
+type FunctionVersionEvaluation struct {
+	// Evaluation version to run (e.g. `0.1.0-gemini`).
+	EvaluationVersion string `json:"evaluationVersion" api:"required"`
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string              `json:"functionName" api:"required"`
+	Type         constant.Evaluation `json:"type" default:"evaluation"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function version.
+	Audit FunctionAudit `json:"audit"`
+	// The date and time the function version was created.
+	CreatedAt time.Time `json:"createdAt" format:"date-time"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EvaluationVersion respjson.Field
+		FunctionID        respjson.Field
+		FunctionName      respjson.Field
+		Type              respjson.Field
+		VersionNum        respjson.Field
+		Audit             respjson.Field
+		CreatedAt         respjson.Field
+		DisplayName       respjson.Field
+		Tags              respjson.Field
+		UsedInWorkflows   respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionVersionEvaluation) RawJSON() string { return r.JSON.raw }
+func (r *FunctionVersionEvaluation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -197,8 +197,13 @@ type EvalTriggerEvaluationParams struct {
 	// Transformation IDs to evaluate. Up to 100 per request.
 	TransformationIDs []string `json:"transformationIDs,omitzero" api:"required"`
 	// Optional evaluation version (e.g. `0.1.0-gemini`). When omitted the server's
-	// default evaluation version is used.
+	// default evaluation version is used. Mutually exclusive with
+	// `evaluationFunctionVersion`.
 	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
+	// Optional reference to a versioned Evaluation function whose configured
+	// evaluation version should be used instead of `evaluationVersion`. Mutually
+	// exclusive with `evaluationVersion`.
+	EvaluationFunctionVersion FunctionVersionIdentifierParam `json:"evaluationFunctionVersion,omitzero"`
 	paramObj
 }
 

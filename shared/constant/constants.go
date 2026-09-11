@@ -21,6 +21,7 @@ func ValueOf[T Constant[T]]() T {
 type Analyze string        // Always "analyze"
 type Classify string       // Always "classify"
 type Enrich string         // Always "enrich"
+type Evaluation string     // Always "evaluation"
 type Extract string        // Always "extract"
 type Join string           // Always "join"
 type Parse string          // Always "parse"
@@ -33,6 +34,7 @@ type Transform string      // Always "transform"
 func (c Analyze) Default() Analyze               { return "analyze" }
 func (c Classify) Default() Classify             { return "classify" }
 func (c Enrich) Default() Enrich                 { return "enrich" }
+func (c Evaluation) Default() Evaluation         { return "evaluation" }
 func (c Extract) Default() Extract               { return "extract" }
 func (c Join) Default() Join                     { return "join" }
 func (c Parse) Default() Parse                   { return "parse" }
@@ -45,6 +47,7 @@ func (c Transform) Default() Transform           { return "transform" }
 func (c Analyze) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c Classify) MarshalJSON() ([]byte, error)       { return marshalString(c) }
 func (c Enrich) MarshalJSON() ([]byte, error)         { return marshalString(c) }
+func (c Evaluation) MarshalJSON() ([]byte, error)     { return marshalString(c) }
 func (c Extract) MarshalJSON() ([]byte, error)        { return marshalString(c) }
 func (c Join) MarshalJSON() ([]byte, error)           { return marshalString(c) }
 func (c Parse) MarshalJSON() ([]byte, error)          { return marshalString(c) }

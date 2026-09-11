@@ -28,6 +28,11 @@ func TestEvalTriggerEvaluationWithOptionalParams(t *testing.T) {
 	)
 	_, err := client.Eval.TriggerEvaluation(context.TODO(), bem.EvalTriggerEvaluationParams{
 		TransformationIDs: []string{"tr_01HXAB...", "tr_01HXCD..."},
+		EvaluationFunctionVersion: bem.FunctionVersionIdentifierParam{
+			ID:         bem.String("id"),
+			Name:       bem.String("name"),
+			VersionNum: bem.Int(0),
+		},
 		EvaluationVersion: bem.String("0.1.0-gemini"),
 	})
 	if err != nil {

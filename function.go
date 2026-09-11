@@ -571,6 +571,13 @@ func CreateFunctionParamOfRender(functionName string, renderConfig RenderConfigI
 	return CreateFunctionUnionParam{OfRender: &render}
 }
 
+func CreateFunctionParamOfEvaluation(evaluationVersion string, functionName string) CreateFunctionUnionParam {
+	var evaluation CreateFunctionEvaluationParam
+	evaluation.EvaluationVersion = evaluationVersion
+	evaluation.FunctionName = functionName
+	return CreateFunctionUnionParam{OfEvaluation: &evaluation}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
@@ -584,6 +591,7 @@ type CreateFunctionUnionParam struct {
 	OfEnrich         *CreateFunctionEnrichParam         `json:",omitzero,inline"`
 	OfParse          *CreateFunctionParseParam          `json:",omitzero,inline"`
 	OfRender         *CreateFunctionRenderParam         `json:",omitzero,inline"`
+	OfEvaluation     *CreateFunctionEvaluationParam     `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -596,7 +604,8 @@ func (u CreateFunctionUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfPayloadShaping,
 		u.OfEnrich,
 		u.OfParse,
-		u.OfRender)
+		u.OfRender,
+		u.OfEvaluation)
 }
 func (u *CreateFunctionUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -614,6 +623,7 @@ func init() {
 		apijson.Discriminator[CreateFunctionEnrichParam]("enrich"),
 		apijson.Discriminator[CreateFunctionParseParam]("parse"),
 		apijson.Discriminator[CreateFunctionRenderParam]("render"),
+		apijson.Discriminator[CreateFunctionEvaluationParam]("evaluation"),
 	)
 }
 
@@ -956,6 +966,30 @@ func (r CreateFunctionRenderParam) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *CreateFunctionRenderParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The properties EvaluationVersion, FunctionName, Type are required.
+type CreateFunctionEvaluationParam struct {
+	// Evaluation version to run (e.g. `0.1.0-gemini`). Required at create time. Update
+	// bodies may omit this to leave the current version in place.
+	EvaluationVersion string `json:"evaluationVersion" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string `json:"functionName" api:"required"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// This field can be elided, and will marshal its zero value as "evaluation".
+	Type constant.Evaluation `json:"type" default:"evaluation"`
+	paramObj
+}
+
+func (r CreateFunctionEvaluationParam) MarshalJSON() (data []byte, err error) {
+	type shadow CreateFunctionEvaluationParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *CreateFunctionEvaluationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1757,7 +1791,7 @@ func (r *EnrichStepParam) UnmarshalJSON(data []byte) error {
 // FunctionUnion contains all possible properties and values from
 // [FunctionTransform], [FunctionExtract], [FunctionAnalyze], [FunctionClassify],
 // [FunctionSend], [FunctionSplit], [FunctionJoin], [FunctionPayloadShaping],
-// [FunctionEnrich], [FunctionParse], [FunctionRender].
+// [FunctionEnrich], [FunctionParse], [FunctionRender], [FunctionEvaluation].
 //
 // Use the [FunctionUnion.AsAny] method to switch on the variant.
 //
@@ -1771,7 +1805,7 @@ type FunctionUnion struct {
 	// This field is from variant [FunctionTransform].
 	TabularChunkingEnabled bool `json:"tabularChunkingEnabled"`
 	// Any of "transform", "extract", "analyze", "classify", "send", "split", "join",
-	// "payload_shaping", "enrich", "parse", "render".
+	// "payload_shaping", "enrich", "parse", "render", "evaluation".
 	Type       string `json:"type"`
 	VersionNum int64  `json:"versionNum"`
 	// This field is from variant [FunctionTransform].
@@ -1816,7 +1850,9 @@ type FunctionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	JSON         struct {
+	// This field is from variant [FunctionEvaluation].
+	EvaluationVersion string `json:"evaluationVersion"`
+	JSON              struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -1849,6 +1885,7 @@ type FunctionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
+		EvaluationVersion       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -1870,6 +1907,7 @@ func (FunctionPayloadShaping) implFunctionUnion() {}
 func (FunctionEnrich) implFunctionUnion()         {}
 func (FunctionParse) implFunctionUnion()          {}
 func (FunctionRender) implFunctionUnion()         {}
+func (FunctionEvaluation) implFunctionUnion()     {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -1885,6 +1923,7 @@ func (FunctionRender) implFunctionUnion()         {}
 //	case bem.FunctionEnrich:
 //	case bem.FunctionParse:
 //	case bem.FunctionRender:
+//	case bem.FunctionEvaluation:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -1912,6 +1951,8 @@ func (u FunctionUnion) AsAny() anyFunction {
 		return u.AsParse()
 	case "render":
 		return u.AsRender()
+	case "evaluation":
+		return u.AsEvaluation()
 	}
 	return nil
 }
@@ -1967,6 +2008,11 @@ func (u FunctionUnion) AsParse() (v FunctionParse) {
 }
 
 func (u FunctionUnion) AsRender() (v FunctionRender) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionUnion) AsEvaluation() (v FunctionEvaluation) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -2596,6 +2642,50 @@ type FunctionRender struct {
 // Returns the unmodified JSON received from the API
 func (r FunctionRender) RawJSON() string { return r.JSON.raw }
 func (r *FunctionRender) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that grades another function's output against schema-defined ground
+// truth signals (confidence, hallucination detection, relevance). Evaluation
+// functions are never a workflow entry point — they are invoked by referencing a
+// transformation to grade, not by processing a file input.
+type FunctionEvaluation struct {
+	// Evaluation version to run (e.g. `0.1.0-gemini`).
+	EvaluationVersion string `json:"evaluationVersion" api:"required"`
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string              `json:"functionName" api:"required"`
+	Type         constant.Evaluation `json:"type" default:"evaluation"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function.
+	Audit FunctionAudit `json:"audit"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		EvaluationVersion respjson.Field
+		FunctionID        respjson.Field
+		FunctionName      respjson.Field
+		Type              respjson.Field
+		VersionNum        respjson.Field
+		Audit             respjson.Field
+		DisplayName       respjson.Field
+		Tags              respjson.Field
+		UsedInWorkflows   respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionEvaluation) RawJSON() string { return r.JSON.raw }
+func (r *FunctionEvaluation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3230,6 +3320,7 @@ type UpdateFunctionUnionParam struct {
 	OfEnrich         *UpdateFunctionEnrichParam         `json:",omitzero,inline"`
 	OfParse          *UpdateFunctionParseParam          `json:",omitzero,inline"`
 	OfRender         *UpdateFunctionRenderParam         `json:",omitzero,inline"`
+	OfEvaluation     *UpdateFunctionEvaluationParam     `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -3242,7 +3333,8 @@ func (u UpdateFunctionUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfPayloadShaping,
 		u.OfEnrich,
 		u.OfParse,
-		u.OfRender)
+		u.OfRender,
+		u.OfEvaluation)
 }
 func (u *UpdateFunctionUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -3260,6 +3352,7 @@ func init() {
 		apijson.Discriminator[UpdateFunctionEnrichParam]("enrich"),
 		apijson.Discriminator[UpdateFunctionParseParam]("parse"),
 		apijson.Discriminator[UpdateFunctionRenderParam]("render"),
+		apijson.Discriminator[UpdateFunctionEvaluationParam]("evaluation"),
 	)
 }
 
@@ -3614,6 +3707,32 @@ func (r UpdateFunctionRenderParam) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *UpdateFunctionRenderParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that grades another function's output against schema-defined ground
+// truth signals (confidence, hallucination detection, relevance).
+//
+// The property Type is required.
+type UpdateFunctionEvaluationParam struct {
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Evaluation version to run (e.g. `0.1.0-gemini`).
+	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName param.Opt[string] `json:"functionName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// This field can be elided, and will marshal its zero value as "evaluation".
+	Type constant.Evaluation `json:"type" default:"evaluation"`
+	paramObj
+}
+
+func (r UpdateFunctionEvaluationParam) MarshalJSON() (data []byte, err error) {
+	type shadow UpdateFunctionEvaluationParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UpdateFunctionEvaluationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

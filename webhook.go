@@ -1460,8 +1460,6 @@ type EvaluationWebhookEvent struct {
 	//
 	// Any of "success", "failed".
 	Status EvaluationWebhookEventStatus `json:"status" api:"required"`
-	// Unique ID of the transformation that was evaluated.
-	TransformID string `json:"transformId" api:"required"`
 	// Unique identifier of workflow call that this event is associated with.
 	CallID string `json:"callID"`
 	// Timestamp indicating when the event was created.
@@ -1479,6 +1477,20 @@ type EvaluationWebhookEvent struct {
 	// The inbound email that triggered this event.
 	InboundEmail InboundEmailEvent              `json:"inboundEmail"`
 	Metadata     EvaluationWebhookEventMetadata `json:"metadata"`
+	// Event ID of the graded event. Populated for evaluations triggered by a wired
+	// workflow Evaluation node, regardless of source type. Absent for evaluations
+	// triggered via `POST /v3/eval` or the account-wide auto-evaluation setting,
+	// neither of which track it today.
+	SourceEventID string `json:"sourceEventID"`
+	// Unique ID of the transformation that was evaluated. Populated only for an
+	// evaluation with no `sourceEventID` — i.e. one triggered via `POST /v3/eval` or
+	// the account-wide auto-evaluation setting, the two paths that still identify by
+	// transform ID alone. Mutually exclusive with `sourceEventID`: a
+	// workflow-triggered evaluation of Extract/ Transform/Analyze/Join has a real
+	// transformation too, but reports it as `sourceEventID` instead, since
+	// `GET /v3/eval/results?eventIDs=...` already resolves an event ID to its
+	// transform ID for that case.
+	TransformID string `json:"transformId"`
 	// Unique identifier of workflow that this event is associated with.
 	WorkflowID string `json:"workflowID"`
 	// Name of workflow that this event is associated with.
@@ -1494,7 +1506,6 @@ type EvaluationWebhookEvent struct {
 		ReferenceID           respjson.Field
 		Result                respjson.Field
 		Status                respjson.Field
-		TransformID           respjson.Field
 		CallID                respjson.Field
 		CreatedAt             respjson.Field
 		ErrorMessage          respjson.Field
@@ -1504,6 +1515,8 @@ type EvaluationWebhookEvent struct {
 		FunctionVersionNum    respjson.Field
 		InboundEmail          respjson.Field
 		Metadata              respjson.Field
+		SourceEventID         respjson.Field
+		TransformID           respjson.Field
 		WorkflowID            respjson.Field
 		WorkflowName          respjson.Field
 		WorkflowVersionNum    respjson.Field
@@ -1731,11 +1744,13 @@ type UnwrapWebhookEventUnion struct {
 	// This field is from variant [EvaluationWebhookEvent].
 	EvaluationVersion string `json:"evaluationVersion"`
 	// This field is from variant [EvaluationWebhookEvent].
-	Result any    `json:"result"`
-	Status string `json:"status"`
-	// This field is from variant [EvaluationWebhookEvent].
-	TransformID  string `json:"transformId"`
+	Result       any    `json:"result"`
+	Status       string `json:"status"`
 	ErrorMessage string `json:"errorMessage"`
+	// This field is from variant [EvaluationWebhookEvent].
+	SourceEventID string `json:"sourceEventID"`
+	// This field is from variant [EvaluationWebhookEvent].
+	TransformID string `json:"transformId"`
 	// This field is from variant [CollectionProcessingWebhookEvent].
 	CollectionID string `json:"collectionID"`
 	// This field is from variant [CollectionProcessingWebhookEvent].
@@ -1795,8 +1810,9 @@ type UnwrapWebhookEventUnion struct {
 		EvaluationVersion     respjson.Field
 		Result                respjson.Field
 		Status                respjson.Field
-		TransformID           respjson.Field
 		ErrorMessage          respjson.Field
+		SourceEventID         respjson.Field
+		TransformID           respjson.Field
 		CollectionID          respjson.Field
 		CollectionName        respjson.Field
 		Operation             respjson.Field

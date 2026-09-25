@@ -4228,9 +4228,9 @@ type FunctionEstimateReviewRequirementsParams struct {
 	// Any of "wald", "wilson".
 	ConfidenceMethod FunctionEstimateReviewRequirementsParamsConfidenceMethod `json:"confidenceMethod,omitzero"`
 	// Optional evaluation version to filter evaluations by. Must be one of the
-	// supported versions. If not provided, defaults to "0.1.0-gemini".
+	// supported versions. If not provided, defaults to "0.2.0".
 	//
-	// Any of "0.1.0-gemini".
+	// Any of "0.1.0-gemini", "0.2.0".
 	EvaluationVersion FunctionEstimateReviewRequirementsParamsEvaluationVersion `json:"evaluationVersion,omitzero"`
 	paramObj
 }
@@ -4255,11 +4255,12 @@ const (
 )
 
 // Optional evaluation version to filter evaluations by. Must be one of the
-// supported versions. If not provided, defaults to "0.1.0-gemini".
+// supported versions. If not provided, defaults to "0.2.0".
 type FunctionEstimateReviewRequirementsParamsEvaluationVersion string
 
 const (
 	FunctionEstimateReviewRequirementsParamsEvaluationVersion0_1_0Gemini FunctionEstimateReviewRequirementsParamsEvaluationVersion = "0.1.0-gemini"
+	FunctionEstimateReviewRequirementsParamsEvaluationVersion0_2_0       FunctionEstimateReviewRequirementsParamsEvaluationVersion = "0.2.0"
 )
 
 type FunctionGetMetricsParams struct {

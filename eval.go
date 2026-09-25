@@ -196,8 +196,8 @@ func (r *EvalTriggerEvaluationResponse) UnmarshalJSON(data []byte) error {
 type EvalTriggerEvaluationParams struct {
 	// Transformation IDs to evaluate. Up to 100 per request.
 	TransformationIDs []string `json:"transformationIDs,omitzero" api:"required"`
-	// Optional evaluation version (e.g. `0.1.0-gemini`). When omitted the server's
-	// default evaluation version is used. Mutually exclusive with
+	// Optional evaluation version (`0.1.0-gemini` or `0.2.0`). When omitted the
+	// server's default evaluation version is used. Mutually exclusive with
 	// `evaluationFunctionVersion`.
 	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Optional reference to a versioned Evaluation function whose configured

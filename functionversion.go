@@ -123,7 +123,6 @@ type FunctionVersionUnion struct {
 	Tags                []string            `json:"tags"`
 	UsedInWorkflows     []WorkflowUsageInfo `json:"usedInWorkflows"`
 	EnableBoundingBoxes bool                `json:"enableBoundingBoxes"`
-	PreCount            bool                `json:"preCount"`
 	// This field is from variant [FunctionVersionExtract].
 	SuperExtract bool `json:"superExtract"`
 	// This field is from variant [FunctionVersionClassify].
@@ -178,7 +177,6 @@ type FunctionVersionUnion struct {
 		Tags                    respjson.Field
 		UsedInWorkflows         respjson.Field
 		EnableBoundingBoxes     respjson.Field
-		PreCount                respjson.Field
 		SuperExtract            respjson.Field
 		Classifications         respjson.Field
 		Description             respjson.Field
@@ -405,9 +403,6 @@ type FunctionVersionExtract struct {
 	OutputSchema any `json:"outputSchema" api:"required"`
 	// Name of output schema object.
 	OutputSchemaName string `json:"outputSchemaName" api:"required"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency.
-	PreCount bool `json:"preCount" api:"required"`
 	// Whether super extract is enabled. When true, a PDF of five or more pages is
 	// extracted in page chunks, and each chunk runs with context read from the whole
 	// document. A PDF too short to split, an output schema with no top-level array
@@ -437,7 +432,6 @@ type FunctionVersionExtract struct {
 		FunctionName           respjson.Field
 		OutputSchema           respjson.Field
 		OutputSchemaName       respjson.Field
-		PreCount               respjson.Field
 		SuperExtract           respjson.Field
 		TabularChunkingEnabled respjson.Field
 		Type                   respjson.Field
@@ -470,11 +464,8 @@ type FunctionVersionAnalyze struct {
 	// Desired output structure defined in standard JSON Schema convention.
 	OutputSchema any `json:"outputSchema" api:"required"`
 	// Name of output schema object.
-	OutputSchemaName string `json:"outputSchemaName" api:"required"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency.
-	PreCount bool             `json:"preCount" api:"required"`
-	Type     constant.Analyze `json:"type" default:"analyze"`
+	OutputSchemaName string           `json:"outputSchemaName" api:"required"`
+	Type             constant.Analyze `json:"type" default:"analyze"`
 	// Version number of function.
 	VersionNum int64 `json:"versionNum" api:"required"`
 	// Audit trail information for the function version.
@@ -494,7 +485,6 @@ type FunctionVersionAnalyze struct {
 		FunctionName        respjson.Field
 		OutputSchema        respjson.Field
 		OutputSchemaName    respjson.Field
-		PreCount            respjson.Field
 		Type                respjson.Field
 		VersionNum          respjson.Field
 		Audit               respjson.Field

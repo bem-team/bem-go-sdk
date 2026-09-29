@@ -641,9 +641,6 @@ type CreateFunctionExtractParam struct {
 	EnableBoundingBoxes param.Opt[bool] `json:"enableBoundingBoxes,omitzero"`
 	// Name of output schema object.
 	OutputSchemaName param.Opt[string] `json:"outputSchemaName,omitzero"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency. Compatible with `enableBoundingBoxes`.
-	PreCount param.Opt[bool] `json:"preCount,omitzero"`
 	// Whether super extract is enabled. When true, a PDF of five or more pages is
 	// extracted in page chunks, and each chunk runs with context read from the whole
 	// document. A PDF too short to split, an output schema with no top-level array
@@ -1820,7 +1817,6 @@ type FunctionUnion struct {
 	Tags                []string            `json:"tags"`
 	UsedInWorkflows     []WorkflowUsageInfo `json:"usedInWorkflows"`
 	EnableBoundingBoxes bool                `json:"enableBoundingBoxes"`
-	PreCount            bool                `json:"preCount"`
 	// This field is from variant [FunctionExtract].
 	SuperExtract bool `json:"superExtract"`
 	// This field is from variant [FunctionClassify].
@@ -1874,7 +1870,6 @@ type FunctionUnion struct {
 		Tags                    respjson.Field
 		UsedInWorkflows         respjson.Field
 		EnableBoundingBoxes     respjson.Field
-		PreCount                respjson.Field
 		SuperExtract            respjson.Field
 		Classifications         respjson.Field
 		Description             respjson.Field
@@ -2101,9 +2096,6 @@ type FunctionExtract struct {
 	OutputSchema any `json:"outputSchema" api:"required"`
 	// Name of output schema object.
 	OutputSchemaName string `json:"outputSchemaName" api:"required"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency.
-	PreCount bool `json:"preCount" api:"required"`
 	// Whether super extract is enabled. When true, a PDF of five or more pages is
 	// extracted in page chunks, and each chunk runs with context read from the whole
 	// document. A PDF too short to split, an output schema with no top-level array
@@ -2128,7 +2120,6 @@ type FunctionExtract struct {
 		FunctionName        respjson.Field
 		OutputSchema        respjson.Field
 		OutputSchemaName    respjson.Field
-		PreCount            respjson.Field
 		SuperExtract        respjson.Field
 		Type                respjson.Field
 		VersionNum          respjson.Field
@@ -2159,11 +2150,8 @@ type FunctionAnalyze struct {
 	// Desired output structure defined in standard JSON Schema convention.
 	OutputSchema any `json:"outputSchema" api:"required"`
 	// Name of output schema object.
-	OutputSchemaName string `json:"outputSchemaName" api:"required"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency.
-	PreCount bool             `json:"preCount" api:"required"`
-	Type     constant.Analyze `json:"type" default:"analyze"`
+	OutputSchemaName string           `json:"outputSchemaName" api:"required"`
+	Type             constant.Analyze `json:"type" default:"analyze"`
 	// Version number of function.
 	VersionNum int64 `json:"versionNum" api:"required"`
 	// Audit trail information for the function.
@@ -2181,7 +2169,6 @@ type FunctionAnalyze struct {
 		FunctionName        respjson.Field
 		OutputSchema        respjson.Field
 		OutputSchemaName    respjson.Field
-		PreCount            respjson.Field
 		Type                respjson.Field
 		VersionNum          respjson.Field
 		Audit               respjson.Field
@@ -3386,9 +3373,6 @@ type UpdateFunctionExtractParam struct {
 	FunctionName param.Opt[string] `json:"functionName,omitzero"`
 	// Name of output schema object.
 	OutputSchemaName param.Opt[string] `json:"outputSchemaName,omitzero"`
-	// Reducing the risk of the model stopping early on long documents. Trade-off:
-	// Increases total latency. Compatible with `enableBoundingBoxes`.
-	PreCount param.Opt[bool] `json:"preCount,omitzero"`
 	// Whether super extract is enabled. When true, a PDF of five or more pages is
 	// extracted in page chunks, and each chunk runs with context read from the whole
 	// document. A PDF too short to split, an output schema with no top-level array

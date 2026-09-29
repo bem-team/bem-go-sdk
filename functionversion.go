@@ -124,6 +124,8 @@ type FunctionVersionUnion struct {
 	UsedInWorkflows     []WorkflowUsageInfo `json:"usedInWorkflows"`
 	EnableBoundingBoxes bool                `json:"enableBoundingBoxes"`
 	PreCount            bool                `json:"preCount"`
+	// This field is from variant [FunctionVersionExtract].
+	SuperExtract bool `json:"superExtract"`
 	// This field is from variant [FunctionVersionClassify].
 	Classifications []ClassificationListItem `json:"classifications"`
 	Description     string                   `json:"description"`
@@ -177,6 +179,7 @@ type FunctionVersionUnion struct {
 		UsedInWorkflows         respjson.Field
 		EnableBoundingBoxes     respjson.Field
 		PreCount                respjson.Field
+		SuperExtract            respjson.Field
 		Classifications         respjson.Field
 		Description             respjson.Field
 		NativeVisualInput       respjson.Field
@@ -405,6 +408,12 @@ type FunctionVersionExtract struct {
 	// Reducing the risk of the model stopping early on long documents. Trade-off:
 	// Increases total latency.
 	PreCount bool `json:"preCount" api:"required"`
+	// Whether super extract is enabled. When true, a PDF of five or more pages is
+	// extracted in page chunks, and each chunk runs with context read from the whole
+	// document. A PDF too short to split, an output schema with no top-level array
+	// field, any other file type, and a function with `enableBoundingBoxes` set all
+	// extract on the standard path instead.
+	SuperExtract bool `json:"superExtract" api:"required"`
 	// Whether tabular chunking is enabled. When true, tables in CSV/Excel files are
 	// processed in row batches rather than all at once.
 	TabularChunkingEnabled bool             `json:"tabularChunkingEnabled" api:"required"`
@@ -429,6 +438,7 @@ type FunctionVersionExtract struct {
 		OutputSchema           respjson.Field
 		OutputSchemaName       respjson.Field
 		PreCount               respjson.Field
+		SuperExtract           respjson.Field
 		TabularChunkingEnabled respjson.Field
 		Type                   respjson.Field
 		VersionNum             respjson.Field

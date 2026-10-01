@@ -294,6 +294,23 @@ type ClassifyWebhookEvent struct {
 	ReferenceID string `json:"referenceID" api:"required"`
 	// Unique identifier of workflow call that this event is associated with.
 	CallID string `json:"callID"`
+	// Confidence in `choice`, in the range [0, 1]. Derived from `probabilities`; it is
+	// not itself a probability. Its value depends on how many classifications remained
+	// after the regex and email prefilters, so it is not comparable across calls that
+	// offered the model a different number of classifications.
+	//
+	// Present only when the classification model reports it. Omitted otherwise: for
+	// models that do not report confidence, a fallback to another model, a single
+	// remaining candidate, or a document with no extractable text classified from the
+	// file directly.
+	//
+	// Distinct from the Evaluation `confidenceScore`, which an evaluator assigns per
+	// field.
+	Confidence float64 `json:"confidence"`
+	// The classification a user submitted as a correction through event feedback
+	// (`POST /v3/events/{eventID}/feedback`). Omitted until a correction is recorded.
+	// `choice` keeps the classification the function originally produced.
+	CorrectedChoice string `json:"correctedChoice"`
 	// Timestamp indicating when the event was created.
 	CreatedAt time.Time `json:"createdAt" format:"date-time"`
 	// Any of "classify".
@@ -307,6 +324,13 @@ type ClassifyWebhookEvent struct {
 	// The inbound email that triggered this event.
 	InboundEmail InboundEmailEvent            `json:"inboundEmail"`
 	Metadata     ClassifyWebhookEventMetadata `json:"metadata"`
+	// The model's probability for each classification, keyed by classification name,
+	// with values in the range [0, 1]. Covers only the classifications offered to the
+	// model, that is, those left after the regex and email prefilters; declared
+	// classifications that were filtered out are absent.
+	//
+	// Present and absent under the same conditions as `confidence`.
+	Probabilities any `json:"probabilities"`
 	// The presigned S3 URL of the file that was classified.
 	S3URL string `json:"s3URL"`
 	// Unique identifier of workflow that this event is associated with.
@@ -323,6 +347,8 @@ type ClassifyWebhookEvent struct {
 		FunctionName          respjson.Field
 		ReferenceID           respjson.Field
 		CallID                respjson.Field
+		Confidence            respjson.Field
+		CorrectedChoice       respjson.Field
 		CreatedAt             respjson.Field
 		EventType             respjson.Field
 		FunctionCallID        respjson.Field
@@ -330,6 +356,7 @@ type ClassifyWebhookEvent struct {
 		FunctionVersionNum    respjson.Field
 		InboundEmail          respjson.Field
 		Metadata              respjson.Field
+		Probabilities         respjson.Field
 		S3URL                 respjson.Field
 		WorkflowID            respjson.Field
 		WorkflowName          respjson.Field
@@ -1713,8 +1740,14 @@ type UnwrapWebhookEventUnion struct {
 	WorkflowName       string                          `json:"workflowName"`
 	WorkflowVersionNum int64                           `json:"workflowVersionNum"`
 	// This field is from variant [ClassifyWebhookEvent].
-	Choice     string `json:"choice"`
-	OutputType string `json:"outputType"`
+	Choice string `json:"choice"`
+	// This field is from variant [ClassifyWebhookEvent].
+	Confidence float64 `json:"confidence"`
+	// This field is from variant [ClassifyWebhookEvent].
+	CorrectedChoice string `json:"correctedChoice"`
+	// This field is from variant [ClassifyWebhookEvent].
+	Probabilities any    `json:"probabilities"`
+	OutputType    string `json:"outputType"`
 	// This field is a union of [SplitCollectionWebhookEventPrintPageOutput],
 	// [SplitItemWebhookEventPrintPageOutput]
 	PrintPageOutput UnwrapWebhookEventUnionPrintPageOutput `json:"printPageOutput"`
@@ -1794,6 +1827,9 @@ type UnwrapWebhookEventUnion struct {
 		WorkflowName          respjson.Field
 		WorkflowVersionNum    respjson.Field
 		Choice                respjson.Field
+		Confidence            respjson.Field
+		CorrectedChoice       respjson.Field
+		Probabilities         respjson.Field
 		OutputType            respjson.Field
 		PrintPageOutput       respjson.Field
 		SemanticPageOutput    respjson.Field

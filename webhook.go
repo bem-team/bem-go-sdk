@@ -299,10 +299,10 @@ type ClassifyWebhookEvent struct {
 	// after the regex and email prefilters, so it is not comparable across calls that
 	// offered the model a different number of classifications.
 	//
-	// Present only when the classification model reports it. Omitted otherwise: for
-	// models that do not report confidence, a fallback to another model, a single
-	// remaining candidate, or a document with no extractable text classified from the
-	// file directly.
+	// Present only when the classification model reports it, whether the model read
+	// the document's text or its page images. Omitted otherwise: for models that do
+	// not report confidence, a fallback to another model, or a single remaining
+	// candidate.
 	//
 	// Distinct from the Evaluation `confidenceScore`, which an evaluator assigns per
 	// field.
@@ -330,7 +330,7 @@ type ClassifyWebhookEvent struct {
 	// classifications that were filtered out are absent.
 	//
 	// Present and absent under the same conditions as `confidence`.
-	Probabilities any `json:"probabilities"`
+	Probabilities map[string]float64 `json:"probabilities"`
 	// The presigned S3 URL of the file that was classified.
 	S3URL string `json:"s3URL"`
 	// Unique identifier of workflow that this event is associated with.
@@ -1746,8 +1746,8 @@ type UnwrapWebhookEventUnion struct {
 	// This field is from variant [ClassifyWebhookEvent].
 	CorrectedChoice string `json:"correctedChoice"`
 	// This field is from variant [ClassifyWebhookEvent].
-	Probabilities any    `json:"probabilities"`
-	OutputType    string `json:"outputType"`
+	Probabilities map[string]float64 `json:"probabilities"`
+	OutputType    string             `json:"outputType"`
 	// This field is a union of [SplitCollectionWebhookEventPrintPageOutput],
 	// [SplitItemWebhookEventPrintPageOutput]
 	PrintPageOutput UnwrapWebhookEventUnionPrintPageOutput `json:"printPageOutput"`

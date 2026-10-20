@@ -661,6 +661,8 @@ type EventUnionSemanticPageOutput struct {
 	// This field is from variant [EventSplitItemSemanticPageOutput].
 	CollectionReferenceID string `json:"collectionReferenceID"`
 	// This field is from variant [EventSplitItemSemanticPageOutput].
+	Confidence float64 `json:"confidence"`
+	// This field is from variant [EventSplitItemSemanticPageOutput].
 	ItemClass string `json:"itemClass"`
 	// This field is from variant [EventSplitItemSemanticPageOutput].
 	ItemClassCount int64 `json:"itemClassCount"`
@@ -673,18 +675,22 @@ type EventUnionSemanticPageOutput struct {
 	// This field is from variant [EventSplitItemSemanticPageOutput].
 	PageStart int64 `json:"pageStart"`
 	// This field is from variant [EventSplitItemSemanticPageOutput].
+	Probabilities map[string]float64 `json:"probabilities"`
+	// This field is from variant [EventSplitItemSemanticPageOutput].
 	S3URL string `json:"s3URL"`
 	JSON  struct {
 		ItemCount             respjson.Field
 		Items                 respjson.Field
 		PageCount             respjson.Field
 		CollectionReferenceID respjson.Field
+		Confidence            respjson.Field
 		ItemClass             respjson.Field
 		ItemClassCount        respjson.Field
 		ItemClassOffset       respjson.Field
 		ItemOffset            respjson.Field
 		PageEnd               respjson.Field
 		PageStart             respjson.Field
+		Probabilities         respjson.Field
 		S3URL                 respjson.Field
 		raw                   string
 	} `json:"-"`
@@ -1889,16 +1895,32 @@ func (r *EventSplitCollectionSemanticPageOutput) UnmarshalJSON(data []byte) erro
 }
 
 type EventSplitCollectionSemanticPageOutputItem struct {
-	ItemClass       string `json:"itemClass"`
-	ItemClassCount  int64  `json:"itemClassCount"`
-	ItemClassOffset int64  `json:"itemClassOffset"`
-	ItemOffset      int64  `json:"itemOffset"`
-	ItemReferenceID string `json:"itemReferenceID"`
-	PageEnd         int64  `json:"pageEnd"`
-	PageStart       int64  `json:"pageStart"`
-	S3URL           string `json:"s3URL"`
+	// Confidence in this item as a whole, its class and its page range together, in
+	// the range [0, 1]. It is the lowest of the model's probability for `itemClass`
+	// averaged over the item's pages, and its probabilities that the item starts on
+	// `pageStart` and ends on `pageEnd`.
+	//
+	// Present only when the split model reports it. Omitted otherwise: for models that
+	// do not report confidence, or a fallback to another model.
+	Confidence      float64 `json:"confidence"`
+	ItemClass       string  `json:"itemClass"`
+	ItemClassCount  int64   `json:"itemClassCount"`
+	ItemClassOffset int64   `json:"itemClassOffset"`
+	ItemOffset      int64   `json:"itemOffset"`
+	ItemReferenceID string  `json:"itemReferenceID"`
+	PageEnd         int64   `json:"pageEnd"`
+	PageStart       int64   `json:"pageStart"`
+	// The model's probability for each item class, keyed by item class name, with
+	// values in the range [0, 1], averaged over the item's pages. The values can sum
+	// to less than 1: the rest is the model's probability that a page matches none of
+	// the item classes.
+	//
+	// Present and absent under the same conditions as `confidence`.
+	Probabilities map[string]float64 `json:"probabilities"`
+	S3URL         string             `json:"s3URL"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		Confidence      respjson.Field
 		ItemClass       respjson.Field
 		ItemClassCount  respjson.Field
 		ItemClassOffset respjson.Field
@@ -1906,6 +1928,7 @@ type EventSplitCollectionSemanticPageOutputItem struct {
 		ItemReferenceID respjson.Field
 		PageEnd         respjson.Field
 		PageStart       respjson.Field
+		Probabilities   respjson.Field
 		S3URL           respjson.Field
 		ExtraFields     map[string]respjson.Field
 		raw             string
@@ -2040,18 +2063,34 @@ func (r *EventSplitItemPrintPageOutput) UnmarshalJSON(data []byte) error {
 
 type EventSplitItemSemanticPageOutput struct {
 	CollectionReferenceID string `json:"collectionReferenceID"`
-	ItemClass             string `json:"itemClass"`
-	ItemClassCount        int64  `json:"itemClassCount"`
-	ItemClassOffset       int64  `json:"itemClassOffset"`
-	ItemCount             int64  `json:"itemCount"`
-	ItemOffset            int64  `json:"itemOffset"`
-	PageCount             int64  `json:"pageCount"`
-	PageEnd               int64  `json:"pageEnd"`
-	PageStart             int64  `json:"pageStart"`
-	S3URL                 string `json:"s3URL"`
+	// Confidence in this item as a whole, its class and its page range together, in
+	// the range [0, 1]. It is the lowest of the model's probability for `itemClass`
+	// averaged over the item's pages, and its probabilities that the item starts on
+	// `pageStart` and ends on `pageEnd`.
+	//
+	// Present only when the split model reports it. Omitted otherwise: for models that
+	// do not report confidence, or a fallback to another model.
+	Confidence      float64 `json:"confidence"`
+	ItemClass       string  `json:"itemClass"`
+	ItemClassCount  int64   `json:"itemClassCount"`
+	ItemClassOffset int64   `json:"itemClassOffset"`
+	ItemCount       int64   `json:"itemCount"`
+	ItemOffset      int64   `json:"itemOffset"`
+	PageCount       int64   `json:"pageCount"`
+	PageEnd         int64   `json:"pageEnd"`
+	PageStart       int64   `json:"pageStart"`
+	// The model's probability for each item class, keyed by item class name, with
+	// values in the range [0, 1], averaged over the item's pages. The values can sum
+	// to less than 1: the rest is the model's probability that a page matches none of
+	// the item classes.
+	//
+	// Present and absent under the same conditions as `confidence`.
+	Probabilities map[string]float64 `json:"probabilities"`
+	S3URL         string             `json:"s3URL"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		CollectionReferenceID respjson.Field
+		Confidence            respjson.Field
 		ItemClass             respjson.Field
 		ItemClassCount        respjson.Field
 		ItemClassOffset       respjson.Field
@@ -2060,6 +2099,7 @@ type EventSplitItemSemanticPageOutput struct {
 		PageCount             respjson.Field
 		PageEnd               respjson.Field
 		PageStart             respjson.Field
+		Probabilities         respjson.Field
 		S3URL                 respjson.Field
 		ExtraFields           map[string]respjson.Field
 		raw                   string

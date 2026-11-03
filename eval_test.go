@@ -33,7 +33,7 @@ func TestEvalTriggerEvaluationWithOptionalParams(t *testing.T) {
 			Name:       bem.String("name"),
 			VersionNum: bem.Int(0),
 		},
-		EvaluationVersion: bem.String("0.1.0-gemini"),
+		EvaluationVersion: bem.String("0.2.0"),
 	})
 	if err != nil {
 		var apierr *bem.Error

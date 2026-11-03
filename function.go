@@ -571,9 +571,8 @@ func CreateFunctionParamOfRender(functionName string, renderConfig RenderConfigI
 	return CreateFunctionUnionParam{OfRender: &render}
 }
 
-func CreateFunctionParamOfEvaluation(evaluationVersion string, functionName string) CreateFunctionUnionParam {
+func CreateFunctionParamOfEvaluation(functionName string) CreateFunctionUnionParam {
 	var evaluation CreateFunctionEvaluationParam
-	evaluation.EvaluationVersion = evaluationVersion
 	evaluation.FunctionName = functionName
 	return CreateFunctionUnionParam{OfEvaluation: &evaluation}
 }
@@ -972,15 +971,16 @@ func (r *CreateFunctionRenderParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties EvaluationVersion, FunctionName, Type are required.
+// The properties FunctionName, Type are required.
 type CreateFunctionEvaluationParam struct {
-	// Evaluation version to run (e.g. `0.1.0-gemini`). Required at create time. Update
-	// bodies may omit this to leave the current version in place.
-	EvaluationVersion string `json:"evaluationVersion" api:"required"`
 	// Name of function. Must be UNIQUE on a per-environment basis.
 	FunctionName string `json:"functionName" api:"required"`
 	// Display name of function. Human-readable name to help you identify the function.
 	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Deprecated. Accepted and ignored.
+	//
+	// Deprecated: deprecated
+	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Array of tags to categorize and organize functions.
 	Tags []string `json:"tags,omitzero"`
 	// This field can be elided, and will marshal its zero value as "evaluation".
@@ -2653,7 +2653,7 @@ func (r *FunctionRender) UnmarshalJSON(data []byte) error {
 // functions are never a workflow entry point — they are invoked by referencing a
 // transformation to grade, not by processing a file input.
 type FunctionEvaluation struct {
-	// Evaluation version to run (e.g. `0.1.0-gemini`).
+	// Label of the evaluator that grades this function's output. Always `0.2.0`.
 	EvaluationVersion string `json:"evaluationVersion" api:"required"`
 	// Unique identifier of function.
 	FunctionID string `json:"functionID" api:"required"`
@@ -3723,7 +3723,9 @@ func (r *UpdateFunctionRenderParam) UnmarshalJSON(data []byte) error {
 type UpdateFunctionEvaluationParam struct {
 	// Display name of function. Human-readable name to help you identify the function.
 	DisplayName param.Opt[string] `json:"displayName,omitzero"`
-	// Evaluation version to run (e.g. `0.1.0-gemini`).
+	// Deprecated. Accepted and ignored.
+	//
+	// Deprecated: deprecated
 	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Name of function. Must be UNIQUE on a per-environment basis.
 	FunctionName param.Opt[string] `json:"functionName,omitzero"`
@@ -4209,6 +4211,8 @@ func (r *FunctionCompareMetricsParams) UnmarshalJSON(data []byte) error {
 type FunctionEstimateReviewRequirementsParams struct {
 	// Name of the function to analyze
 	FunctionName string `json:"functionName" api:"required"`
+	// Deprecated. Accepted and ignored.
+	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Optional function version number to analyze. If not provided, uses the
 	// latest/current version of the function.
 	FunctionVersionNum param.Opt[int64] `json:"functionVersionNum,omitzero"`
@@ -4233,11 +4237,6 @@ type FunctionEstimateReviewRequirementsParams struct {
 	//
 	// Any of "wald", "wilson".
 	ConfidenceMethod FunctionEstimateReviewRequirementsParamsConfidenceMethod `json:"confidenceMethod,omitzero"`
-	// Optional evaluation version to filter evaluations by. Must be one of the
-	// supported versions. If not provided, defaults to "0.2.0".
-	//
-	// Any of "0.1.0-gemini", "0.2.0".
-	EvaluationVersion FunctionEstimateReviewRequirementsParamsEvaluationVersion `json:"evaluationVersion,omitzero"`
 	paramObj
 }
 
@@ -4258,15 +4257,6 @@ type FunctionEstimateReviewRequirementsParamsConfidenceMethod string
 const (
 	FunctionEstimateReviewRequirementsParamsConfidenceMethodWald   FunctionEstimateReviewRequirementsParamsConfidenceMethod = "wald"
 	FunctionEstimateReviewRequirementsParamsConfidenceMethodWilson FunctionEstimateReviewRequirementsParamsConfidenceMethod = "wilson"
-)
-
-// Optional evaluation version to filter evaluations by. Must be one of the
-// supported versions. If not provided, defaults to "0.2.0".
-type FunctionEstimateReviewRequirementsParamsEvaluationVersion string
-
-const (
-	FunctionEstimateReviewRequirementsParamsEvaluationVersion0_1_0Gemini FunctionEstimateReviewRequirementsParamsEvaluationVersion = "0.1.0-gemini"
-	FunctionEstimateReviewRequirementsParamsEvaluationVersion0_2_0       FunctionEstimateReviewRequirementsParamsEvaluationVersion = "0.2.0"
 )
 
 type FunctionGetMetricsParams struct {

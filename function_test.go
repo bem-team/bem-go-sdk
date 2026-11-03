@@ -224,7 +224,7 @@ func TestFunctionEstimateReviewRequirementsWithOptionalParams(t *testing.T) {
 		FunctionName:       "invoice-extractor",
 		ConfidenceLevels:   []int64{0},
 		ConfidenceMethod:   bem.FunctionEstimateReviewRequirementsParamsConfidenceMethodWald,
-		EvaluationVersion:  bem.FunctionEstimateReviewRequirementsParamsEvaluationVersion0_1_0Gemini,
+		EvaluationVersion:  bem.String("evaluationVersion"),
 		FunctionVersionNum: bem.Int(2),
 		IsRegression:       bem.Bool(true),
 		MarginOfError:      bem.Float(0.05),

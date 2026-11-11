@@ -160,9 +160,7 @@ type FunctionVersionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionVersionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	// This field is from variant [FunctionVersionEvaluation].
-	EvaluationVersion string `json:"evaluationVersion"`
-	JSON              struct {
+	JSON         struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -196,7 +194,6 @@ type FunctionVersionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
-		EvaluationVersion       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -980,8 +977,6 @@ func (r *FunctionVersionRender) UnmarshalJSON(data []byte) error {
 // A version of an evaluation function that grades another function's output
 // against schema-defined ground truth signals.
 type FunctionVersionEvaluation struct {
-	// Label of the evaluator that grades this function's output. Always `0.2.0`.
-	EvaluationVersion string `json:"evaluationVersion" api:"required"`
 	// Unique identifier of function.
 	FunctionID string `json:"functionID" api:"required"`
 	// Name of function. Must be UNIQUE on a per-environment basis.
@@ -1001,18 +996,17 @@ type FunctionVersionEvaluation struct {
 	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		EvaluationVersion respjson.Field
-		FunctionID        respjson.Field
-		FunctionName      respjson.Field
-		Type              respjson.Field
-		VersionNum        respjson.Field
-		Audit             respjson.Field
-		CreatedAt         respjson.Field
-		DisplayName       respjson.Field
-		Tags              respjson.Field
-		UsedInWorkflows   respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		FunctionID      respjson.Field
+		FunctionName    respjson.Field
+		Type            respjson.Field
+		VersionNum      respjson.Field
+		Audit           respjson.Field
+		CreatedAt       respjson.Field
+		DisplayName     respjson.Field
+		Tags            respjson.Field
+		UsedInWorkflows respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 

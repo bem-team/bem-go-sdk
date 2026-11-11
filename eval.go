@@ -196,8 +196,6 @@ func (r *EvalTriggerEvaluationResponse) UnmarshalJSON(data []byte) error {
 type EvalTriggerEvaluationParams struct {
 	// Transformation IDs to evaluate. Up to 100 per request.
 	TransformationIDs []string `json:"transformationIDs,omitzero" api:"required"`
-	// Deprecated. Accepted and ignored.
-	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Optional reference to a versioned Evaluation function. It must name a function
 	// of type `evaluation`.
 	EvaluationFunctionVersion FunctionVersionIdentifierParam `json:"evaluationFunctionVersion,omitzero"`

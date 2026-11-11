@@ -27,7 +27,6 @@ func TestEvalResultGetResultsWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Eval.Results.GetResults(context.TODO(), bem.EvalResultGetResultsParams{
-		EvaluationVersion: bem.String("evaluationVersion"),
 		EventIDs:          bem.String("eventIDs"),
 		TransformationIDs: bem.String("transformationIDs"),
 	})

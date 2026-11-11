@@ -171,8 +171,6 @@ func (r *EvaluationResultsPending) UnmarshalJSON(data []byte) error {
 }
 
 type EvalResultGetResultsParams struct {
-	// Deprecated. Accepted and ignored.
-	EvaluationVersion param.Opt[string] `query:"evaluationVersion,omitzero" json:"-"`
 	// Comma-separated list of event KSUIDs to fetch results for. Between 1 and 100 IDs
 	// per request. Mutually exclusive with `transformationIDs`.
 	EventIDs param.Opt[string] `query:"eventIDs,omitzero" json:"-"`

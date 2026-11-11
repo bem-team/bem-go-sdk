@@ -977,10 +977,6 @@ type CreateFunctionEvaluationParam struct {
 	FunctionName string `json:"functionName" api:"required"`
 	// Display name of function. Human-readable name to help you identify the function.
 	DisplayName param.Opt[string] `json:"displayName,omitzero"`
-	// Deprecated. Accepted and ignored.
-	//
-	// Deprecated: deprecated
-	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Array of tags to categorize and organize functions.
 	Tags []string `json:"tags,omitzero"`
 	// This field can be elided, and will marshal its zero value as "evaluation".
@@ -1854,9 +1850,7 @@ type FunctionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	// This field is from variant [FunctionEvaluation].
-	EvaluationVersion string `json:"evaluationVersion"`
-	JSON              struct {
+	JSON         struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -1889,7 +1883,6 @@ type FunctionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
-		EvaluationVersion       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -2653,8 +2646,6 @@ func (r *FunctionRender) UnmarshalJSON(data []byte) error {
 // functions are never a workflow entry point — they are invoked by referencing a
 // transformation to grade, not by processing a file input.
 type FunctionEvaluation struct {
-	// Label of the evaluator that grades this function's output. Always `0.2.0`.
-	EvaluationVersion string `json:"evaluationVersion" api:"required"`
 	// Unique identifier of function.
 	FunctionID string `json:"functionID" api:"required"`
 	// Name of function. Must be UNIQUE on a per-environment basis.
@@ -2672,17 +2663,16 @@ type FunctionEvaluation struct {
 	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		EvaluationVersion respjson.Field
-		FunctionID        respjson.Field
-		FunctionName      respjson.Field
-		Type              respjson.Field
-		VersionNum        respjson.Field
-		Audit             respjson.Field
-		DisplayName       respjson.Field
-		Tags              respjson.Field
-		UsedInWorkflows   respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		FunctionID      respjson.Field
+		FunctionName    respjson.Field
+		Type            respjson.Field
+		VersionNum      respjson.Field
+		Audit           respjson.Field
+		DisplayName     respjson.Field
+		Tags            respjson.Field
+		UsedInWorkflows respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
 	} `json:"-"`
 }
 
@@ -3723,10 +3713,6 @@ func (r *UpdateFunctionRenderParam) UnmarshalJSON(data []byte) error {
 type UpdateFunctionEvaluationParam struct {
 	// Display name of function. Human-readable name to help you identify the function.
 	DisplayName param.Opt[string] `json:"displayName,omitzero"`
-	// Deprecated. Accepted and ignored.
-	//
-	// Deprecated: deprecated
-	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Name of function. Must be UNIQUE on a per-environment basis.
 	FunctionName param.Opt[string] `json:"functionName,omitzero"`
 	// Array of tags to categorize and organize functions.
@@ -4211,8 +4197,6 @@ func (r *FunctionCompareMetricsParams) UnmarshalJSON(data []byte) error {
 type FunctionEstimateReviewRequirementsParams struct {
 	// Name of the function to analyze
 	FunctionName string `json:"functionName" api:"required"`
-	// Deprecated. Accepted and ignored.
-	EvaluationVersion param.Opt[string] `json:"evaluationVersion,omitzero"`
 	// Optional function version number to analyze. If not provided, uses the
 	// latest/current version of the function.
 	FunctionVersionNum param.Opt[int64] `json:"functionVersionNum,omitzero"`

@@ -13,6 +13,7 @@ Params Types:
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#SendDestinationType">SendDestinationType</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#SplitFunctionSemanticPageItemClassParam">SplitFunctionSemanticPageItemClassParam</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#UpdateFunctionUnionParam">UpdateFunctionUnionParam</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#WriteMemoryConfigParam">WriteMemoryConfigParam</a>
 
 Response Types:
 
@@ -36,6 +37,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#SplitFunctionSemanticPageItemClass">SplitFunctionSemanticPageItemClass</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#UserActionSummary">UserActionSummary</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#WorkflowUsageInfo">WorkflowUsageInfo</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#WriteMemoryConfig">WriteMemoryConfig</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#FunctionCompareMetricsResponse">FunctionCompareMetricsResponse</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#FunctionEstimateReviewRequirementsResponse">FunctionEstimateReviewRequirementsResponse</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#FunctionGetMetricsResponse">FunctionGetMetricsResponse</a>
@@ -92,6 +94,7 @@ Response Types:
 
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#Call">Call</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#CallGetResponse">CallGetResponse</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#CallReadCapture">CallReadCapture</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#CallGetTraceResponse">CallGetTraceResponse</a>
 
 Methods:
@@ -239,6 +242,7 @@ Response Types:
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#EnrichWebhookEvent">EnrichWebhookEvent</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#PayloadShapingWebhookEvent">PayloadShapingWebhookEvent</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#SendWebhookEvent">SendWebhookEvent</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#WriteMemoryWebhookEvent">WriteMemoryWebhookEvent</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#EvaluationWebhookEvent">EvaluationWebhookEvent</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#CollectionProcessingWebhookEvent">CollectionProcessingWebhookEvent</a>
 - <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#UnwrapWebhookEventUnion">UnwrapWebhookEventUnion</a>
@@ -438,3 +442,68 @@ Response Types:
 Methods:
 
 - <code title="get /v3/knowledge-graph">client.KnowledgeGraph.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#KnowledgeGraphService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#KnowledgeGraphGetParams">KnowledgeGraphGetParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#KnowledgeGraphGetResponse">KnowledgeGraphGetResponse</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+# StructuredMemory
+
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntryFileType">MemoryEntryFileType</a>
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntryFile">MemoryEntryFile</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntryFileType">MemoryEntryFileType</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntrySnapshot">MemoryEntrySnapshot</a>
+
+## Buckets
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryBucket">MemoryBucket</a>
+
+Methods:
+
+- <code title="post /v3/structured-memory/buckets">client.StructuredMemory.Buckets.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketNewParams">StructuredMemoryBucketNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryBucket">MemoryBucket</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/buckets/{bucketKey}">client.StructuredMemory.Buckets.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, bucketKey <a href="https://pkg.go.dev/builtin#string">string</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryBucket">MemoryBucket</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/buckets">client.StructuredMemory.Buckets.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketListParams">StructuredMemoryBucketListParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination#MemoryBucketsPage">MemoryBucketsPage</a>[<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryBucket">MemoryBucket</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="delete /v3/structured-memory/buckets/{bucketKey}">client.StructuredMemory.Buckets.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryBucketService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, bucketKey <a href="https://pkg.go.dev/builtin#string">string</a>) <a href="https://pkg.go.dev/builtin#error">error</a></code>
+
+## Kinds
+
+Params Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKindFileRuleParam">MemoryKindFileRuleParam</a>
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKind">MemoryKind</a>
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKindFileRule">MemoryKindFileRule</a>
+
+Methods:
+
+- <code title="post /v3/structured-memory/kinds">client.StructuredMemory.Kinds.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, body <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindNewParams">StructuredMemoryKindNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKind">MemoryKind</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/kinds">client.StructuredMemory.Kinds.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, query <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindListParams">StructuredMemoryKindListParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination#MemoryKindsPage">MemoryKindsPage</a>[<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKind">MemoryKind</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+### Versions
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKindVersion">MemoryKindVersion</a>
+
+Methods:
+
+- <code title="post /v3/structured-memory/kinds/{kindName}/versions">client.StructuredMemory.Kinds.Versions.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindVersionService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, kindName <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindVersionNewParams">StructuredMemoryKindVersionNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKindVersion">MemoryKindVersion</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/kinds/{kindName}/versions/{versionNum}">client.StructuredMemory.Kinds.Versions.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindVersionService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, versionNum <a href="https://pkg.go.dev/builtin#int64">int64</a>, query <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryKindVersionGetParams">StructuredMemoryKindVersionGetParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryKindVersion">MemoryKindVersion</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+
+## Entries
+
+Response Types:
+
+- <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntry">MemoryEntry</a>
+
+Methods:
+
+- <code title="post /v3/structured-memory/buckets/{bucketKey}/entries">client.StructuredMemory.Entries.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryService.New">New</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, bucketKey <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryNewParams">StructuredMemoryEntryNewParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntry">MemoryEntry</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/buckets/{bucketKey}/kinds/{kindName}/entries/{entryKey}">client.StructuredMemory.Entries.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryService.Get">Get</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, entryKey <a href="https://pkg.go.dev/builtin#string">string</a>, query <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryGetParams">StructuredMemoryEntryGetParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntry">MemoryEntry</a>, <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="get /v3/structured-memory/buckets/{bucketKey}/kinds/{kindName}/entries">client.StructuredMemory.Entries.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryService.List">List</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, kindName <a href="https://pkg.go.dev/builtin#string">string</a>, params <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryListParams">StructuredMemoryEntryListParams</a>) (\*<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination">pagination</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk/packages/pagination#MemoryEntriesPage">MemoryEntriesPage</a>[<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#MemoryEntry">MemoryEntry</a>], <a href="https://pkg.go.dev/builtin#error">error</a>)</code>
+- <code title="delete /v3/structured-memory/buckets/{bucketKey}/kinds/{kindName}/entries/{entryKey}">client.StructuredMemory.Entries.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryService.Delete">Delete</a>(ctx <a href="https://pkg.go.dev/context">context</a>.<a href="https://pkg.go.dev/context#Context">Context</a>, entryKey <a href="https://pkg.go.dev/builtin#string">string</a>, body <a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk">bem</a>.<a href="https://pkg.go.dev/github.com/bem-team/bem-go-sdk#StructuredMemoryEntryDeleteParams">StructuredMemoryEntryDeleteParams</a>) <a href="https://pkg.go.dev/builtin#error">error</a></code>

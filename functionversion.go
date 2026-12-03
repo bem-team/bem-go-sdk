@@ -100,7 +100,8 @@ func (r *FunctionVersionService) List(ctx context.Context, functionName string, 
 // [FunctionVersionTransform], [FunctionVersionExtract], [FunctionVersionAnalyze],
 // [FunctionVersionClassify], [FunctionVersionSend], [FunctionVersionSplit],
 // [FunctionVersionJoin], [FunctionVersionEnrich], [FunctionVersionPayloadShaping],
-// [FunctionVersionParse], [FunctionVersionRender], [FunctionVersionEvaluation].
+// [FunctionVersionParse], [FunctionVersionRender], [FunctionVersionEvaluation],
+// [FunctionVersionReadMemory], [FunctionVersionWriteMemory].
 //
 // Use the [FunctionVersionUnion.AsAny] method to switch on the variant.
 //
@@ -113,7 +114,8 @@ type FunctionVersionUnion struct {
 	OutputSchemaName       string `json:"outputSchemaName"`
 	TabularChunkingEnabled bool   `json:"tabularChunkingEnabled"`
 	// Any of "transform", "extract", "analyze", "classify", "send", "split", "join",
-	// "enrich", "payload_shaping", "parse", "render", "evaluation".
+	// "enrich", "payload_shaping", "parse", "render", "evaluation", "read_memory",
+	// "write_memory".
 	Type       string `json:"type"`
 	VersionNum int64  `json:"versionNum"`
 	// This field is from variant [FunctionVersionTransform].
@@ -160,7 +162,9 @@ type FunctionVersionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionVersionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	JSON         struct {
+	// This field is from variant [FunctionVersionWriteMemory].
+	WriteMemoryConfig WriteMemoryConfig `json:"writeMemoryConfig"`
+	JSON              struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -194,6 +198,7 @@ type FunctionVersionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
+		WriteMemoryConfig       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -216,6 +221,8 @@ func (FunctionVersionPayloadShaping) implFunctionVersionUnion() {}
 func (FunctionVersionParse) implFunctionVersionUnion()          {}
 func (FunctionVersionRender) implFunctionVersionUnion()         {}
 func (FunctionVersionEvaluation) implFunctionVersionUnion()     {}
+func (FunctionVersionReadMemory) implFunctionVersionUnion()     {}
+func (FunctionVersionWriteMemory) implFunctionVersionUnion()    {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -232,6 +239,8 @@ func (FunctionVersionEvaluation) implFunctionVersionUnion()     {}
 //	case bem.FunctionVersionParse:
 //	case bem.FunctionVersionRender:
 //	case bem.FunctionVersionEvaluation:
+//	case bem.FunctionVersionReadMemory:
+//	case bem.FunctionVersionWriteMemory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -261,6 +270,10 @@ func (u FunctionVersionUnion) AsAny() anyFunctionVersion {
 		return u.AsRender()
 	case "evaluation":
 		return u.AsEvaluation()
+	case "read_memory":
+		return u.AsReadMemory()
+	case "write_memory":
+		return u.AsWriteMemory()
 	}
 	return nil
 }
@@ -321,6 +334,16 @@ func (u FunctionVersionUnion) AsRender() (v FunctionVersionRender) {
 }
 
 func (u FunctionVersionUnion) AsEvaluation() (v FunctionVersionEvaluation) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionVersionUnion) AsReadMemory() (v FunctionVersionReadMemory) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionVersionUnion) AsWriteMemory() (v FunctionVersionWriteMemory) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -1013,6 +1036,92 @@ type FunctionVersionEvaluation struct {
 // Returns the unmodified JSON received from the API
 func (r FunctionVersionEvaluation) RawJSON() string { return r.JSON.raw }
 func (r *FunctionVersionEvaluation) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A version of a Read Memory function.
+type FunctionVersionReadMemory struct {
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string              `json:"functionName" api:"required"`
+	Type         constant.ReadMemory `json:"type" default:"read_memory"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function version.
+	Audit FunctionAudit `json:"audit"`
+	// The date and time the function version was created.
+	CreatedAt time.Time `json:"createdAt" format:"date-time"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FunctionID      respjson.Field
+		FunctionName    respjson.Field
+		Type            respjson.Field
+		VersionNum      respjson.Field
+		Audit           respjson.Field
+		CreatedAt       respjson.Field
+		DisplayName     respjson.Field
+		Tags            respjson.Field
+		UsedInWorkflows respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionVersionReadMemory) RawJSON() string { return r.JSON.raw }
+func (r *FunctionVersionReadMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A version of a Write Memory function.
+type FunctionVersionWriteMemory struct {
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string               `json:"functionName" api:"required"`
+	Type         constant.WriteMemory `json:"type" default:"write_memory"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function version.
+	Audit FunctionAudit `json:"audit"`
+	// The date and time the function version was created.
+	CreatedAt time.Time `json:"createdAt" format:"date-time"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// The kind and kind version this function version saves entries under. Omitted
+	// when bem cannot resolve the stored kind version.
+	WriteMemoryConfig WriteMemoryConfig `json:"writeMemoryConfig"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FunctionID        respjson.Field
+		FunctionName      respjson.Field
+		Type              respjson.Field
+		VersionNum        respjson.Field
+		Audit             respjson.Field
+		CreatedAt         respjson.Field
+		DisplayName       respjson.Field
+		Tags              respjson.Field
+		UsedInWorkflows   respjson.Field
+		WriteMemoryConfig respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionVersionWriteMemory) RawJSON() string { return r.JSON.raw }
+func (r *FunctionVersionWriteMemory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

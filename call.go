@@ -223,7 +223,8 @@ type Call struct {
 	// The type of the function.
 	//
 	// Any of "transform", "extract", "route", "classify", "send", "split", "join",
-	// "analyze", "payload_shaping", "enrich", "parse", "render".
+	// "analyze", "payload_shaping", "enrich", "parse", "render", "read_memory",
+	// "write_memory".
 	FunctionType FunctionType `json:"functionType"`
 	// Version number of the function. Only set for function calls.
 	FunctionVersionNum int64 `json:"functionVersionNum"`
@@ -410,6 +411,34 @@ func (r *CallGetResponse) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// What a workflow call read from memory: its selectors and the entries they
+// resolved to when bem accepted the call. Present only on calls of a workflow with
+// a Read Memory node.
+//
+// The Extract that the Read Memory node feeds receives these entries as context.
+// An evaluation of that Extract's output runs without the Read Capture.
+type CallReadCapture struct {
+	// The entries the selectors resolved to: at most 20.
+	Entries []MemoryEntrySnapshot `json:"entries" api:"required"`
+	// The call's selectors in normalized form, for example
+	// `bem://memory/buckets/supplier-1042?kind=invoice`. They can differ in form from
+	// the strings the call sent.
+	Selectors []string `json:"selectors" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Entries     respjson.Field
+		Selectors   respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r CallReadCapture) RawJSON() string { return r.JSON.raw }
+func (r *CallReadCapture) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // Response from `GET /v3/calls/{callID}/trace`.
 //
 // Contains the full execution DAG as flat arrays of function calls and events.
@@ -444,10 +473,14 @@ type CallGetTraceResponseTrace struct {
 	Events []any `json:"events" api:"required"`
 	// All function calls executed within this call.
 	FunctionCalls []CallGetTraceResponseTraceFunctionCall `json:"functionCalls" api:"required"`
+	// What the call read from Structured Memory. Present only for a call of a workflow
+	// with a Read Memory node.
+	ReadCapture CallReadCapture `json:"readCapture"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Events        respjson.Field
 		FunctionCalls respjson.Field
+		ReadCapture   respjson.Field
 		ExtraFields   map[string]respjson.Field
 		raw           string
 	} `json:"-"`
@@ -477,7 +510,8 @@ type CallGetTraceResponseTraceFunctionCall struct {
 	// The type of the function.
 	//
 	// Any of "transform", "extract", "route", "classify", "send", "split", "join",
-	// "analyze", "payload_shaping", "enrich", "parse", "render".
+	// "analyze", "payload_shaping", "enrich", "parse", "render", "read_memory",
+	// "write_memory".
 	Type FunctionType `json:"type" api:"required"`
 	// Array of activity steps for this function call
 	Activity []CallGetTraceResponseTraceFunctionCallActivity `json:"activity"`

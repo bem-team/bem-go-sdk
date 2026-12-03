@@ -127,11 +127,12 @@ type SubscriptionV3 struct {
 	Name string `json:"name" api:"required"`
 	// The unique identifier of the subscription.
 	SubscriptionID string `json:"subscriptionID" api:"required"`
-	// Type of subscription.
+	// Type of subscription. A `write_memory` subscription must target a Write Memory
+	// function, and it receives that function's `write_memory` events.
 	//
 	// Any of "transform", "analyze", "route", "join", "split_collection",
 	// "split_item", "evaluation", "error", "payload_shaping", "enrich",
-	// "collection_processing".
+	// "collection_processing", "write_memory".
 	Type SubscriptionV3Type `json:"type" api:"required"`
 	// Unique identifier of collection this subscription listens to.
 	CollectionID string `json:"collectionID"`
@@ -176,7 +177,8 @@ func (r *SubscriptionV3) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Type of subscription.
+// Type of subscription. A `write_memory` subscription must target a Write Memory
+// function, and it receives that function's `write_memory` events.
 type SubscriptionV3Type string
 
 const (
@@ -191,16 +193,18 @@ const (
 	SubscriptionV3TypePayloadShaping       SubscriptionV3Type = "payload_shaping"
 	SubscriptionV3TypeEnrich               SubscriptionV3Type = "enrich"
 	SubscriptionV3TypeCollectionProcessing SubscriptionV3Type = "collection_processing"
+	SubscriptionV3TypeWriteMemory          SubscriptionV3Type = "write_memory"
 )
 
 type SubscriptionNewParams struct {
 	// Name of subscription.
 	Name string `json:"name" api:"required"`
-	// Type of subscription.
+	// Type of subscription. A `write_memory` subscription must target a Write Memory
+	// function, and it receives that function's `write_memory` events.
 	//
 	// Any of "transform", "analyze", "route", "join", "split_collection",
 	// "split_item", "evaluation", "error", "payload_shaping", "enrich",
-	// "collection_processing".
+	// "collection_processing", "write_memory".
 	Type SubscriptionNewParamsType `json:"type,omitzero" api:"required"`
 	// Unique identifier of collection this subscription listens to (alternative to
 	// collectionName).
@@ -235,7 +239,8 @@ func (r *SubscriptionNewParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Type of subscription.
+// Type of subscription. A `write_memory` subscription must target a Write Memory
+// function, and it receives that function's `write_memory` events.
 type SubscriptionNewParamsType string
 
 const (
@@ -250,6 +255,7 @@ const (
 	SubscriptionNewParamsTypePayloadShaping       SubscriptionNewParamsType = "payload_shaping"
 	SubscriptionNewParamsTypeEnrich               SubscriptionNewParamsType = "enrich"
 	SubscriptionNewParamsTypeCollectionProcessing SubscriptionNewParamsType = "collection_processing"
+	SubscriptionNewParamsTypeWriteMemory          SubscriptionNewParamsType = "write_memory"
 )
 
 type SubscriptionUpdateParams struct {
@@ -267,11 +273,12 @@ type SubscriptionUpdateParams struct {
 	S3FilePath param.Opt[string] `json:"s3FilePath,omitzero"`
 	// URL bem will send webhook requests to.
 	WebhookURL param.Opt[string] `json:"webhookURL,omitzero"`
-	// Type of subscription.
+	// Type of subscription. A `write_memory` subscription must target a Write Memory
+	// function, and it receives that function's `write_memory` events.
 	//
 	// Any of "transform", "analyze", "route", "join", "split_collection",
 	// "split_item", "evaluation", "error", "payload_shaping", "enrich",
-	// "collection_processing".
+	// "collection_processing", "write_memory".
 	Type SubscriptionUpdateParamsType `json:"type,omitzero"`
 	paramObj
 }
@@ -284,7 +291,8 @@ func (r *SubscriptionUpdateParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Type of subscription.
+// Type of subscription. A `write_memory` subscription must target a Write Memory
+// function, and it receives that function's `write_memory` events.
 type SubscriptionUpdateParamsType string
 
 const (
@@ -299,6 +307,7 @@ const (
 	SubscriptionUpdateParamsTypePayloadShaping       SubscriptionUpdateParamsType = "payload_shaping"
 	SubscriptionUpdateParamsTypeEnrich               SubscriptionUpdateParamsType = "enrich"
 	SubscriptionUpdateParamsTypeCollectionProcessing SubscriptionUpdateParamsType = "collection_processing"
+	SubscriptionUpdateParamsTypeWriteMemory          SubscriptionUpdateParamsType = "write_memory"
 )
 
 type SubscriptionListParams struct {

@@ -1048,6 +1048,10 @@ type WorkflowCallParams struct {
 	Bucket param.Opt[string] `json:"bucket,omitzero"`
 	// Your reference ID for tracking this call.
 	CallReferenceID param.Opt[string] `json:"callReferenceID,omitzero"`
+	// Structured Memory input: the selectors the workflow's Read Memory node reads
+	// (`read`) and the entry its Write Memory node saves (`write`). Required when the
+	// workflow has either node, and refused when it has neither.
+	Memory WorkflowCallParamsMemory `json:"memory,omitzero"`
 	// Arbitrary JSON object attached to this call. Stored on the call record and
 	// injected into `transformedContent` under the reserved `_metadata` key (alongside
 	// `referenceID`). Must be a JSON object. Maximum size: 4 KB.
@@ -1141,6 +1145,32 @@ func (r WorkflowCallParamsInputBatchFilesInput) MarshalJSON() (data []byte, err 
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *WorkflowCallParamsInputBatchFilesInput) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Structured Memory input: the selectors the workflow's Read Memory node reads
+// (`read`) and the entry its Write Memory node saves (`write`). Required when the
+// workflow has either node, and refused when it has neither.
+type WorkflowCallParamsMemory struct {
+	// The one entry the call's Write Memory node saves. The bucket must exist when the
+	// call is made. The save fails if a live entry of the function's kind already has
+	// the key in the bucket.
+	Write param.Opt[string] `json:"write,omitzero"`
+	// 1 to 10 selectors. Together they must resolve to at most 20 entries, or the call
+	// returns `400` with `MEMORY_READ_LIMIT_EXCEEDED`. Every bucket and kind they name
+	// must exist.
+	//
+	// A call with a Read Memory node refuses video and `xlsx` input. When a selected
+	// entry holds a file, the call input must be one PDF or one image.
+	Read []string `json:"read,omitzero"`
+	paramObj
+}
+
+func (r WorkflowCallParamsMemory) MarshalJSON() (data []byte, err error) {
+	type shadow WorkflowCallParamsMemory
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WorkflowCallParamsMemory) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

@@ -577,6 +577,19 @@ func CreateFunctionParamOfEvaluation(functionName string) CreateFunctionUnionPar
 	return CreateFunctionUnionParam{OfEvaluation: &evaluation}
 }
 
+func CreateFunctionParamOfReadMemory(functionName string) CreateFunctionUnionParam {
+	var readMemory CreateFunctionReadMemoryParam
+	readMemory.FunctionName = functionName
+	return CreateFunctionUnionParam{OfReadMemory: &readMemory}
+}
+
+func CreateFunctionParamOfWriteMemory(functionName string, writeMemoryConfig WriteMemoryConfigParam) CreateFunctionUnionParam {
+	var writeMemory CreateFunctionWriteMemoryParam
+	writeMemory.FunctionName = functionName
+	writeMemory.WriteMemoryConfig = writeMemoryConfig
+	return CreateFunctionUnionParam{OfWriteMemory: &writeMemory}
+}
+
 // Only one field can be non-zero.
 //
 // Use [param.IsOmitted] to confirm if a field is set.
@@ -591,6 +604,8 @@ type CreateFunctionUnionParam struct {
 	OfParse          *CreateFunctionParseParam          `json:",omitzero,inline"`
 	OfRender         *CreateFunctionRenderParam         `json:",omitzero,inline"`
 	OfEvaluation     *CreateFunctionEvaluationParam     `json:",omitzero,inline"`
+	OfReadMemory     *CreateFunctionReadMemoryParam     `json:",omitzero,inline"`
+	OfWriteMemory    *CreateFunctionWriteMemoryParam    `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -604,7 +619,9 @@ func (u CreateFunctionUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfEnrich,
 		u.OfParse,
 		u.OfRender,
-		u.OfEvaluation)
+		u.OfEvaluation,
+		u.OfReadMemory,
+		u.OfWriteMemory)
 }
 func (u *CreateFunctionUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -623,6 +640,8 @@ func init() {
 		apijson.Discriminator[CreateFunctionParseParam]("parse"),
 		apijson.Discriminator[CreateFunctionRenderParam]("render"),
 		apijson.Discriminator[CreateFunctionEvaluationParam]("evaluation"),
+		apijson.Discriminator[CreateFunctionReadMemoryParam]("read_memory"),
+		apijson.Discriminator[CreateFunctionWriteMemoryParam]("write_memory"),
 	)
 }
 
@@ -989,6 +1008,56 @@ func (r CreateFunctionEvaluationParam) MarshalJSON() (data []byte, err error) {
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *CreateFunctionEvaluationParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that reads Structured Memory into a workflow. It has no
+// configuration.
+//
+// The properties FunctionName, Type are required.
+type CreateFunctionReadMemoryParam struct {
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string `json:"functionName" api:"required"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// This field can be elided, and will marshal its zero value as "read_memory".
+	Type constant.ReadMemory `json:"type" default:"read_memory"`
+	paramObj
+}
+
+func (r CreateFunctionReadMemoryParam) MarshalJSON() (data []byte, err error) {
+	type shadow CreateFunctionReadMemoryParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *CreateFunctionReadMemoryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that saves an Extract output as a Structured Memory entry.
+//
+// The properties FunctionName, Type, WriteMemoryConfig are required.
+type CreateFunctionWriteMemoryParam struct {
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string `json:"functionName" api:"required"`
+	// The kind and kind version the function saves entries under. Required at create
+	// time.
+	WriteMemoryConfig WriteMemoryConfigParam `json:"writeMemoryConfig,omitzero" api:"required"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// This field can be elided, and will marshal its zero value as "write_memory".
+	Type constant.WriteMemory `json:"type" default:"write_memory"`
+	paramObj
+}
+
+func (r CreateFunctionWriteMemoryParam) MarshalJSON() (data []byte, err error) {
+	type shadow CreateFunctionWriteMemoryParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *CreateFunctionWriteMemoryParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1790,7 +1859,8 @@ func (r *EnrichStepParam) UnmarshalJSON(data []byte) error {
 // FunctionUnion contains all possible properties and values from
 // [FunctionTransform], [FunctionExtract], [FunctionAnalyze], [FunctionClassify],
 // [FunctionSend], [FunctionSplit], [FunctionJoin], [FunctionPayloadShaping],
-// [FunctionEnrich], [FunctionParse], [FunctionRender], [FunctionEvaluation].
+// [FunctionEnrich], [FunctionParse], [FunctionRender], [FunctionEvaluation],
+// [FunctionReadMemory], [FunctionWriteMemory].
 //
 // Use the [FunctionUnion.AsAny] method to switch on the variant.
 //
@@ -1804,7 +1874,8 @@ type FunctionUnion struct {
 	// This field is from variant [FunctionTransform].
 	TabularChunkingEnabled bool `json:"tabularChunkingEnabled"`
 	// Any of "transform", "extract", "analyze", "classify", "send", "split", "join",
-	// "payload_shaping", "enrich", "parse", "render", "evaluation".
+	// "payload_shaping", "enrich", "parse", "render", "evaluation", "read_memory",
+	// "write_memory".
 	Type       string `json:"type"`
 	VersionNum int64  `json:"versionNum"`
 	// This field is from variant [FunctionTransform].
@@ -1850,7 +1921,9 @@ type FunctionUnion struct {
 	ParseConfig ParseConfig `json:"parseConfig"`
 	// This field is from variant [FunctionRender].
 	RenderConfig RenderConfig `json:"renderConfig"`
-	JSON         struct {
+	// This field is from variant [FunctionWriteMemory].
+	WriteMemoryConfig WriteMemoryConfig `json:"writeMemoryConfig"`
+	JSON              struct {
 		EmailAddress            respjson.Field
 		FunctionID              respjson.Field
 		FunctionName            respjson.Field
@@ -1883,6 +1956,7 @@ type FunctionUnion struct {
 		ExtraConfig             respjson.Field
 		ParseConfig             respjson.Field
 		RenderConfig            respjson.Field
+		WriteMemoryConfig       respjson.Field
 		raw                     string
 	} `json:"-"`
 }
@@ -1905,6 +1979,8 @@ func (FunctionEnrich) implFunctionUnion()         {}
 func (FunctionParse) implFunctionUnion()          {}
 func (FunctionRender) implFunctionUnion()         {}
 func (FunctionEvaluation) implFunctionUnion()     {}
+func (FunctionReadMemory) implFunctionUnion()     {}
+func (FunctionWriteMemory) implFunctionUnion()    {}
 
 // Use the following switch statement to find the correct variant
 //
@@ -1921,6 +1997,8 @@ func (FunctionEvaluation) implFunctionUnion()     {}
 //	case bem.FunctionParse:
 //	case bem.FunctionRender:
 //	case bem.FunctionEvaluation:
+//	case bem.FunctionReadMemory:
+//	case bem.FunctionWriteMemory:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -1950,6 +2028,10 @@ func (u FunctionUnion) AsAny() anyFunction {
 		return u.AsRender()
 	case "evaluation":
 		return u.AsEvaluation()
+	case "read_memory":
+		return u.AsReadMemory()
+	case "write_memory":
+		return u.AsWriteMemory()
 	}
 	return nil
 }
@@ -2010,6 +2092,16 @@ func (u FunctionUnion) AsRender() (v FunctionRender) {
 }
 
 func (u FunctionUnion) AsEvaluation() (v FunctionEvaluation) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionUnion) AsReadMemory() (v FunctionReadMemory) {
+	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
+	return
+}
+
+func (u FunctionUnion) AsWriteMemory() (v FunctionWriteMemory) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -2682,6 +2774,100 @@ func (r *FunctionEvaluation) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A function that reads Structured Memory into a workflow. A Read Memory node has
+// no input of its own: its only connection is a context connection into an Extract
+// node, which receives the entries the call selects in `memory.read`. A workflow
+// has at most one Read Memory node.
+//
+// A Read Memory function runs only inside a workflow; calling it directly returns
+// `400`.
+type FunctionReadMemory struct {
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string              `json:"functionName" api:"required"`
+	Type         constant.ReadMemory `json:"type" default:"read_memory"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function.
+	Audit FunctionAudit `json:"audit"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FunctionID      respjson.Field
+		FunctionName    respjson.Field
+		Type            respjson.Field
+		VersionNum      respjson.Field
+		Audit           respjson.Field
+		DisplayName     respjson.Field
+		Tags            respjson.Field
+		UsedInWorkflows respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionReadMemory) RawJSON() string { return r.JSON.raw }
+func (r *FunctionReadMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that saves an Extract output as a Structured Memory entry. The
+// entry's attributes are the Extract output, and they must match the configured
+// kind version's schema. The call names the bucket and entry key in
+// `memory.write`; a call has one write destination. A Write Memory node follows an
+// Extract node, and only a Send node can follow it. No Write Memory node can
+// follow a Split node.
+//
+// A successful save produces a `write_memory` event. A Write Memory function runs
+// only inside a workflow; calling it directly returns `400`.
+type FunctionWriteMemory struct {
+	// Unique identifier of function.
+	FunctionID string `json:"functionID" api:"required"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName string               `json:"functionName" api:"required"`
+	Type         constant.WriteMemory `json:"type" default:"write_memory"`
+	// Version number of function.
+	VersionNum int64 `json:"versionNum" api:"required"`
+	// Audit trail information for the function.
+	Audit FunctionAudit `json:"audit"`
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName string `json:"displayName"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags"`
+	// List of workflows that use this function.
+	UsedInWorkflows []WorkflowUsageInfo `json:"usedInWorkflows"`
+	// The kind and kind version the function saves entries under. Omitted when bem
+	// cannot resolve the stored kind version.
+	WriteMemoryConfig WriteMemoryConfig `json:"writeMemoryConfig"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		FunctionID        respjson.Field
+		FunctionName      respjson.Field
+		Type              respjson.Field
+		VersionNum        respjson.Field
+		Audit             respjson.Field
+		DisplayName       respjson.Field
+		Tags              respjson.Field
+		UsedInWorkflows   respjson.Field
+		WriteMemoryConfig respjson.Field
+		ExtraFields       map[string]respjson.Field
+		raw               string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r FunctionWriteMemory) RawJSON() string { return r.JSON.raw }
+func (r *FunctionWriteMemory) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type FunctionAudit struct {
 	// Information about who created the function.
 	FunctionCreatedBy UserActionSummary `json:"functionCreatedBy"`
@@ -2743,6 +2929,8 @@ const (
 	FunctionTypeEnrich         FunctionType = "enrich"
 	FunctionTypeParse          FunctionType = "parse"
 	FunctionTypeRender         FunctionType = "render"
+	FunctionTypeReadMemory     FunctionType = "read_memory"
+	FunctionTypeWriteMemory    FunctionType = "write_memory"
 )
 
 type ListFunctionsResponse struct {
@@ -3314,6 +3502,8 @@ type UpdateFunctionUnionParam struct {
 	OfParse          *UpdateFunctionParseParam          `json:",omitzero,inline"`
 	OfRender         *UpdateFunctionRenderParam         `json:",omitzero,inline"`
 	OfEvaluation     *UpdateFunctionEvaluationParam     `json:",omitzero,inline"`
+	OfReadMemory     *UpdateFunctionReadMemoryParam     `json:",omitzero,inline"`
+	OfWriteMemory    *UpdateFunctionWriteMemoryParam    `json:",omitzero,inline"`
 	paramUnion
 }
 
@@ -3327,7 +3517,9 @@ func (u UpdateFunctionUnionParam) MarshalJSON() ([]byte, error) {
 		u.OfEnrich,
 		u.OfParse,
 		u.OfRender,
-		u.OfEvaluation)
+		u.OfEvaluation,
+		u.OfReadMemory,
+		u.OfWriteMemory)
 }
 func (u *UpdateFunctionUnionParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, u)
@@ -3346,6 +3538,8 @@ func init() {
 		apijson.Discriminator[UpdateFunctionParseParam]("parse"),
 		apijson.Discriminator[UpdateFunctionRenderParam]("render"),
 		apijson.Discriminator[UpdateFunctionEvaluationParam]("evaluation"),
+		apijson.Discriminator[UpdateFunctionReadMemoryParam]("read_memory"),
+		apijson.Discriminator[UpdateFunctionWriteMemoryParam]("write_memory"),
 	)
 }
 
@@ -3730,6 +3924,56 @@ func (r *UpdateFunctionEvaluationParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A function that reads Structured Memory into a workflow. It has no
+// configuration.
+//
+// The property Type is required.
+type UpdateFunctionReadMemoryParam struct {
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName param.Opt[string] `json:"functionName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// This field can be elided, and will marshal its zero value as "read_memory".
+	Type constant.ReadMemory `json:"type" default:"read_memory"`
+	paramObj
+}
+
+func (r UpdateFunctionReadMemoryParam) MarshalJSON() (data []byte, err error) {
+	type shadow UpdateFunctionReadMemoryParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UpdateFunctionReadMemoryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// A function that saves an Extract output as a Structured Memory entry.
+//
+// The property Type is required.
+type UpdateFunctionWriteMemoryParam struct {
+	// Display name of function. Human-readable name to help you identify the function.
+	DisplayName param.Opt[string] `json:"displayName,omitzero"`
+	// Name of function. Must be UNIQUE on a per-environment basis.
+	FunctionName param.Opt[string] `json:"functionName,omitzero"`
+	// Array of tags to categorize and organize functions.
+	Tags []string `json:"tags,omitzero"`
+	// The kind and kind version the function saves entries under. Omit it to keep the
+	// current ones.
+	WriteMemoryConfig WriteMemoryConfigParam `json:"writeMemoryConfig,omitzero"`
+	// This field can be elided, and will marshal its zero value as "write_memory".
+	Type constant.WriteMemory `json:"type" default:"write_memory"`
+	paramObj
+}
+
+func (r UpdateFunctionWriteMemoryParam) MarshalJSON() (data []byte, err error) {
+	type shadow UpdateFunctionWriteMemoryParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *UpdateFunctionWriteMemoryParam) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type UserActionSummary struct {
 	// The date and time the action was created.
 	CreatedAt time.Time `json:"createdAt" api:"required" format:"date-time"`
@@ -3787,6 +4031,63 @@ type WorkflowUsageInfo struct {
 // Returns the unmodified JSON received from the API
 func (r WorkflowUsageInfo) RawJSON() string { return r.JSON.raw }
 func (r *WorkflowUsageInfo) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The kind and kind version that a Write Memory function saves entries under. The
+// kind version must have no file rule, because a Write Memory function saves no
+// file; a kind version with a file rule returns `400` with
+// `MEMORY_KIND_REQUIRES_FILE`.
+type WriteMemoryConfig struct {
+	// Name of the kind. An unknown kind returns `400` with `MEMORY_KIND_NOT_FOUND`.
+	KindName string `json:"kindName" api:"required"`
+	// Number of the kind version, 1 or greater. An unknown version returns `400` with
+	// `MEMORY_KIND_VERSION_NOT_FOUND`.
+	KindVersionNum int64 `json:"kindVersionNum" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		KindName       respjson.Field
+		KindVersionNum respjson.Field
+		ExtraFields    map[string]respjson.Field
+		raw            string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r WriteMemoryConfig) RawJSON() string { return r.JSON.raw }
+func (r *WriteMemoryConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// ToParam converts this WriteMemoryConfig to a WriteMemoryConfigParam.
+//
+// Warning: the fields of the param type will not be present. ToParam should only
+// be used at the last possible moment before sending a request. Test for this with
+// WriteMemoryConfigParam.Overrides()
+func (r WriteMemoryConfig) ToParam() WriteMemoryConfigParam {
+	return param.Override[WriteMemoryConfigParam](json.RawMessage(r.RawJSON()))
+}
+
+// The kind and kind version that a Write Memory function saves entries under. The
+// kind version must have no file rule, because a Write Memory function saves no
+// file; a kind version with a file rule returns `400` with
+// `MEMORY_KIND_REQUIRES_FILE`.
+//
+// The properties KindName, KindVersionNum are required.
+type WriteMemoryConfigParam struct {
+	// Name of the kind. An unknown kind returns `400` with `MEMORY_KIND_NOT_FOUND`.
+	KindName string `json:"kindName" api:"required"`
+	// Number of the kind version, 1 or greater. An unknown version returns `400` with
+	// `MEMORY_KIND_VERSION_NOT_FOUND`.
+	KindVersionNum int64 `json:"kindVersionNum" api:"required"`
+	paramObj
+}
+
+func (r WriteMemoryConfigParam) MarshalJSON() (data []byte, err error) {
+	type shadow WriteMemoryConfigParam
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *WriteMemoryConfigParam) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

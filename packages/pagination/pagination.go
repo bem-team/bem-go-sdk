@@ -821,6 +821,306 @@ func (r *BucketsPageAutoPager[T]) Index() int {
 	return r.run
 }
 
+type MemoryBucketsPage[T any] struct {
+	Buckets []T `json:"buckets"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Buckets     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	cfg *requestconfig.RequestConfig
+	res *http.Response
+}
+
+// Returns the unmodified JSON received from the API
+func (r MemoryBucketsPage[T]) RawJSON() string { return r.JSON.raw }
+func (r *MemoryBucketsPage[T]) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// GetNextPage returns the next page as defined by this pagination style. When
+// there is no next page, this function will return a 'nil' for the page value, but
+// will not return an error
+func (r *MemoryBucketsPage[T]) GetNextPage() (res *MemoryBucketsPage[T], err error) {
+	if len(r.Buckets) == 0 {
+		return nil, nil
+	}
+	items := r.Buckets
+	if items == nil || len(items) == 0 {
+		return nil, nil
+	}
+	cfg := r.cfg.Clone(r.cfg.Context)
+	value := reflect.ValueOf(items[len(items)-1])
+	field := value.FieldByName("Key")
+	err = cfg.Apply(option.WithQuery("startingAfter", field.Interface().(string)))
+	if err != nil {
+		return nil, err
+	}
+	var raw *http.Response
+	cfg.ResponseInto = &raw
+	cfg.ResponseBodyInto = &res
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+func (r *MemoryBucketsPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res *http.Response) {
+	if r == nil {
+		r = &MemoryBucketsPage[T]{}
+	}
+	r.cfg = cfg
+	r.res = res
+}
+
+type MemoryBucketsPageAutoPager[T any] struct {
+	page *MemoryBucketsPage[T]
+	cur  T
+	idx  int
+	run  int
+	err  error
+	paramObj
+}
+
+func NewMemoryBucketsPageAutoPager[T any](page *MemoryBucketsPage[T], err error) *MemoryBucketsPageAutoPager[T] {
+	return &MemoryBucketsPageAutoPager[T]{
+		page: page,
+		err:  err,
+	}
+}
+
+func (r *MemoryBucketsPageAutoPager[T]) Next() bool {
+	if r.page == nil || len(r.page.Buckets) == 0 {
+		return false
+	}
+	if r.idx >= len(r.page.Buckets) {
+		r.idx = 0
+		r.page, r.err = r.page.GetNextPage()
+		if r.err != nil || r.page == nil || len(r.page.Buckets) == 0 {
+			return false
+		}
+	}
+	r.cur = r.page.Buckets[r.idx]
+	r.run += 1
+	r.idx += 1
+	return true
+}
+
+func (r *MemoryBucketsPageAutoPager[T]) Current() T {
+	return r.cur
+}
+
+func (r *MemoryBucketsPageAutoPager[T]) Err() error {
+	return r.err
+}
+
+func (r *MemoryBucketsPageAutoPager[T]) Index() int {
+	return r.run
+}
+
+type MemoryKindsPage[T any] struct {
+	Kinds []T `json:"kinds"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Kinds       respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	cfg *requestconfig.RequestConfig
+	res *http.Response
+}
+
+// Returns the unmodified JSON received from the API
+func (r MemoryKindsPage[T]) RawJSON() string { return r.JSON.raw }
+func (r *MemoryKindsPage[T]) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// GetNextPage returns the next page as defined by this pagination style. When
+// there is no next page, this function will return a 'nil' for the page value, but
+// will not return an error
+func (r *MemoryKindsPage[T]) GetNextPage() (res *MemoryKindsPage[T], err error) {
+	if len(r.Kinds) == 0 {
+		return nil, nil
+	}
+	items := r.Kinds
+	if items == nil || len(items) == 0 {
+		return nil, nil
+	}
+	cfg := r.cfg.Clone(r.cfg.Context)
+	value := reflect.ValueOf(items[len(items)-1])
+	field := value.FieldByName("Name")
+	err = cfg.Apply(option.WithQuery("startingAfter", field.Interface().(string)))
+	if err != nil {
+		return nil, err
+	}
+	var raw *http.Response
+	cfg.ResponseInto = &raw
+	cfg.ResponseBodyInto = &res
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+func (r *MemoryKindsPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res *http.Response) {
+	if r == nil {
+		r = &MemoryKindsPage[T]{}
+	}
+	r.cfg = cfg
+	r.res = res
+}
+
+type MemoryKindsPageAutoPager[T any] struct {
+	page *MemoryKindsPage[T]
+	cur  T
+	idx  int
+	run  int
+	err  error
+	paramObj
+}
+
+func NewMemoryKindsPageAutoPager[T any](page *MemoryKindsPage[T], err error) *MemoryKindsPageAutoPager[T] {
+	return &MemoryKindsPageAutoPager[T]{
+		page: page,
+		err:  err,
+	}
+}
+
+func (r *MemoryKindsPageAutoPager[T]) Next() bool {
+	if r.page == nil || len(r.page.Kinds) == 0 {
+		return false
+	}
+	if r.idx >= len(r.page.Kinds) {
+		r.idx = 0
+		r.page, r.err = r.page.GetNextPage()
+		if r.err != nil || r.page == nil || len(r.page.Kinds) == 0 {
+			return false
+		}
+	}
+	r.cur = r.page.Kinds[r.idx]
+	r.run += 1
+	r.idx += 1
+	return true
+}
+
+func (r *MemoryKindsPageAutoPager[T]) Current() T {
+	return r.cur
+}
+
+func (r *MemoryKindsPageAutoPager[T]) Err() error {
+	return r.err
+}
+
+func (r *MemoryKindsPageAutoPager[T]) Index() int {
+	return r.run
+}
+
+type MemoryEntriesPage[T any] struct {
+	Entries []T `json:"entries"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Entries     respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+	cfg *requestconfig.RequestConfig
+	res *http.Response
+}
+
+// Returns the unmodified JSON received from the API
+func (r MemoryEntriesPage[T]) RawJSON() string { return r.JSON.raw }
+func (r *MemoryEntriesPage[T]) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// GetNextPage returns the next page as defined by this pagination style. When
+// there is no next page, this function will return a 'nil' for the page value, but
+// will not return an error
+func (r *MemoryEntriesPage[T]) GetNextPage() (res *MemoryEntriesPage[T], err error) {
+	if len(r.Entries) == 0 {
+		return nil, nil
+	}
+	items := r.Entries
+	if items == nil || len(items) == 0 {
+		return nil, nil
+	}
+	cfg := r.cfg.Clone(r.cfg.Context)
+	value := reflect.ValueOf(items[len(items)-1])
+	field := value.FieldByName("Key")
+	err = cfg.Apply(option.WithQuery("startingAfter", field.Interface().(string)))
+	if err != nil {
+		return nil, err
+	}
+	var raw *http.Response
+	cfg.ResponseInto = &raw
+	cfg.ResponseBodyInto = &res
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+func (r *MemoryEntriesPage[T]) SetPageConfig(cfg *requestconfig.RequestConfig, res *http.Response) {
+	if r == nil {
+		r = &MemoryEntriesPage[T]{}
+	}
+	r.cfg = cfg
+	r.res = res
+}
+
+type MemoryEntriesPageAutoPager[T any] struct {
+	page *MemoryEntriesPage[T]
+	cur  T
+	idx  int
+	run  int
+	err  error
+	paramObj
+}
+
+func NewMemoryEntriesPageAutoPager[T any](page *MemoryEntriesPage[T], err error) *MemoryEntriesPageAutoPager[T] {
+	return &MemoryEntriesPageAutoPager[T]{
+		page: page,
+		err:  err,
+	}
+}
+
+func (r *MemoryEntriesPageAutoPager[T]) Next() bool {
+	if r.page == nil || len(r.page.Entries) == 0 {
+		return false
+	}
+	if r.idx >= len(r.page.Entries) {
+		r.idx = 0
+		r.page, r.err = r.page.GetNextPage()
+		if r.err != nil || r.page == nil || len(r.page.Entries) == 0 {
+			return false
+		}
+	}
+	r.cur = r.page.Entries[r.idx]
+	r.run += 1
+	r.idx += 1
+	return true
+}
+
+func (r *MemoryEntriesPageAutoPager[T]) Current() T {
+	return r.cur
+}
+
+func (r *MemoryEntriesPageAutoPager[T]) Err() error {
+	return r.err
+}
+
+func (r *MemoryEntriesPageAutoPager[T]) Index() int {
+	return r.run
+}
+
 type CollectionsPage[T any] struct {
 	Collections []T   `json:"collections"`
 	Page        int64 `json:"page"`

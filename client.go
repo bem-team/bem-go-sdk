@@ -155,6 +155,7 @@ type Client struct {
 	// | `enrich`                | [Enrich event](/api/v3/webhooks/events/enrich)                               | `EnrichEvent`               |
 	// | `payload_shaping`       | [Payload shaping event](/api/v3/webhooks/events/payload-shaping)             | `PayloadShapingEvent`       |
 	// | `send`                  | [Send event](/api/v3/webhooks/events/send)                                   | `SendEvent`                 |
+	// | `write_memory`          | [Write memory event](/api/v3/webhooks/events/write-memory)                   | `WriteMemoryEvent`          |
 	// | `evaluation`            | [Evaluation event](/api/v3/webhooks/events/evaluation)                       | `EvaluationEvent`           |
 	// | `collection_processing` | [Collection processing event](/api/v3/webhooks/events/collection-processing) | `collectionProcessingEvent` |
 	// | `error`                 | [Error event](/api/v3/webhooks/events/error)                                 | `ErrorEvent`                |
@@ -389,7 +390,8 @@ type Client struct {
 	//
 	// Both endpoints take an optional `bucket` (`bkt_...`) to scope the read to a
 	// single bucket; omit it for the unscoped account+environment view.
-	KnowledgeGraph KnowledgeGraphService
+	KnowledgeGraph   KnowledgeGraphService
+	StructuredMemory StructuredMemoryService
 }
 
 // DefaultClientOptions read from the environment (BEM_API_KEY, BEM_BASE_URL). This
@@ -441,6 +443,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r.Entities = NewEntityService(opts...)
 	r.EntityTypes = NewEntityTypeService(opts...)
 	r.KnowledgeGraph = NewKnowledgeGraphService(opts...)
+	r.StructuredMemory = NewStructuredMemoryService(opts...)
 
 	return
 }

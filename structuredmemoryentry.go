@@ -68,9 +68,8 @@ func NewStructuredMemoryEntryService(opts ...option.RequestOption) (r Structured
 // version named in the body, and the kind version's file rule decides whether the
 // entry holds a file.
 //
-// Send the body as JSON, with the file base64-encoded in `file.inputContent`, or
-// as multipart form data, with the file in the `file` part. An entry is
-// write-once: no request changes it after it is saved.
+// Send the body as JSON, with the file base64-encoded in `file.inputContent`. An
+// entry is write-once: no request changes it after it is saved.
 func (r *StructuredMemoryEntryService) New(ctx context.Context, bucketKey string, body StructuredMemoryEntryNewParams, opts ...option.RequestOption) (res *MemoryEntry, err error) {
 	opts = slices.Concat(r.options, opts)
 	if bucketKey == "" {

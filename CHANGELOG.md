@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.30.0](https://github.com/bem-team/bem-go-sdk/compare/v0.29.0...v0.30.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **eval:** remove evaluationVersion from the API
+* **functions:** remove preCount
+
+### Features
+
+* a super extract toggle on extract functions ([27193a0](https://github.com/bem-team/bem-go-sdk/commit/27193a0f308f2285274ea6f95a0fcd985c054ef2))
+* **classify:** add support for Typesafe's Jev ([859742b](https://github.com/bem-team/bem-go-sdk/commit/859742b85157c88ff5696b46d4aa952cbd1b5798))
+* **classify:** classify PDFs and images on Jev natively, without OCR ([2552abc](https://github.com/bem-team/bem-go-sdk/commit/2552abc3f92cf6e877733fff947ecc5008690648))
+* **eval:** collapse evaluation to the 0.2.0 grader ([550dc87](https://github.com/bem-team/bem-go-sdk/commit/550dc8768187d3a44bde01c8896b8e99875925e0))
+* **eval:** remove evaluationVersion from the API ([4b377bf](https://github.com/bem-team/bem-go-sdk/commit/4b377bf370d2b69a3814eb9f8b658e1af0a1c89d))
+* **functions:** remove preCount ([422ddd8](https://github.com/bem-team/bem-go-sdk/commit/422ddd824fd1339d908a027e9d7ea2233881a235))
+* **split:** split PDFs on Jev, with confidence and probabilities per item ([4e9567f](https://github.com/bem-team/bem-go-sdk/commit/4e9567f2c9587d2980d72371394008b71a2e7078))
+
+
+### Bug Fixes
+
+* **sdk:** send the memory entry create as JSON in every SDK ([0acde64](https://github.com/bem-team/bem-go-sdk/commit/0acde64182f443fc992cde8e0fee98636f72a4b5))
+
+
+### Documentation
+
+* add the Structured Memory guide and reference ([abb294e](https://github.com/bem-team/bem-go-sdk/commit/abb294e23d78bfa3e2f064f193c35fa6657b31a1))
+
 ## 0.29.0 (2026-08-19)
 
 Full Changelog: [v0.28.0...v0.29.0](https://github.com/bem-team/bem-go-sdk/compare/v0.28.0...v0.29.0)

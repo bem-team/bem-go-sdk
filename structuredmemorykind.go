@@ -38,7 +38,8 @@ import (
 // such as `bem://memory/buckets/supplier-1042?kind=invoice`.
 //
 // Lists page by key: pass the last `key` (or `name` for kinds) of a page as
-// `startingAfter` to get the next page. `limit` is 1 to 200, default 50.
+// `startingAfter` to get the next page, or the first as `endingBefore` to get the
+// previous page. `limit` is 1 to 100, default 50.
 //
 // A failed request returns a body such as
 // `{"error": "memory bucket \"supplier-1042\" not found", "code": "MEMORY_BUCKET_NOT_FOUND"}`.
@@ -71,7 +72,8 @@ type StructuredMemoryKindService struct {
 	// such as `bem://memory/buckets/supplier-1042?kind=invoice`.
 	//
 	// Lists page by key: pass the last `key` (or `name` for kinds) of a page as
-	// `startingAfter` to get the next page. `limit` is 1 to 200, default 50.
+	// `startingAfter` to get the next page, or the first as `endingBefore` to get the
+	// previous page. `limit` is 1 to 100, default 50.
 	//
 	// A failed request returns a body such as
 	// `{"error": "memory bucket \"supplier-1042\" not found", "code": "MEMORY_BUCKET_NOT_FOUND"}`.
@@ -234,7 +236,9 @@ func (r *StructuredMemoryKindNewParams) UnmarshalJSON(data []byte) error {
 }
 
 type StructuredMemoryKindListParams struct {
-	// Maximum number of kinds to return: 1 to 200. Default 50.
+	// Cursor: return kinds whose `name` sorts before this kind name.
+	EndingBefore param.Opt[string] `query:"endingBefore,omitzero" json:"-"`
+	// Maximum number of kinds to return: 1 to 100. Default 50.
 	Limit param.Opt[int64] `query:"limit,omitzero" json:"-"`
 	// Cursor: return kinds whose `name` sorts after this kind name.
 	StartingAfter param.Opt[string] `query:"startingAfter,omitzero" json:"-"`

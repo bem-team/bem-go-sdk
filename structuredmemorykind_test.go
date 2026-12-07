@@ -70,6 +70,7 @@ func TestStructuredMemoryKindListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.StructuredMemory.Kinds.List(context.TODO(), bem.StructuredMemoryKindListParams{
+		EndingBefore:  bem.String("endingBefore"),
 		Limit:         bem.Int(0),
 		StartingAfter: bem.String("startingAfter"),
 	})

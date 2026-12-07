@@ -101,6 +101,7 @@ func TestStructuredMemoryEntryListWithOptionalParams(t *testing.T) {
 		"kindName",
 		bem.StructuredMemoryEntryListParams{
 			BucketKey:     "bucketKey",
+			EndingBefore:  bem.String("endingBefore"),
 			Limit:         bem.Int(0),
 			StartingAfter: bem.String("startingAfter"),
 		},

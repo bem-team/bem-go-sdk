@@ -1156,9 +1156,9 @@ type WorkflowCallParamsMemory struct {
 	// call is made. The save fails if a live entry of the function's kind already has
 	// the key in the bucket.
 	Write param.Opt[string] `json:"write,omitzero"`
-	// 1 to 10 selectors. Together they must resolve to at most 20 entries, or the call
-	// returns `400` with `MEMORY_READ_LIMIT_EXCEEDED`. Every bucket and kind they name
-	// must exist.
+	// 1 to 10 selectors. Together they must resolve to at most 20 entries, and the
+	// files of those entries must total at most 100 MB, or the call returns `400` with
+	// `MEMORY_READ_LIMIT_EXCEEDED`. Every bucket and kind they name must exist.
 	//
 	// A call with a Read Memory node refuses video and `xlsx` input. When a selected
 	// entry holds a file, the call input must be one PDF or one image.

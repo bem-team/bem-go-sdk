@@ -2,13 +2,10 @@ name: Promote SDKs
 
 # Promote staging to production by fast-forwarding production main up to staging,
 # preserving SHAs so the trunks stay identical and linear (nothing to heal on the
-# next stlc build). Runs on a manual dispatch, or on a `promote` dispatch from bem's
-# sdk-release workflow; either promotes the accumulated batch to cut a release, and
-# release-please then opens its version PR on production.
+# next stlc build). Manual dispatch by design: a maintainer promotes the accumulated
+# batch to cut a release; release-please then opens its version PR on production.
 on:
   workflow_dispatch: {}
-  repository_dispatch:
-    types: [promote]
 
 permissions:
   contents: read

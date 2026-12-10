@@ -104,6 +104,8 @@ func NewWebhookSecretService(opts ...option.RequestOption) (r WebhookSecretServi
 // After rotation all newly delivered webhooks will be signed with the new secret.
 // Update your verification logic before calling this endpoint if you need
 // zero-downtime rotation.
+//
+// Requires an API key with the `admin` role; other roles get `403 Forbidden`.
 func (r *WebhookSecretService) New(ctx context.Context, opts ...option.RequestOption) (res *WebhookSecret, err error) {
 	opts = slices.Concat(r.options, opts)
 	path := "v3/webhook-secret"
@@ -124,6 +126,8 @@ func (r *WebhookSecretService) New(ctx context.Context, opts ...option.RequestOp
 // 3. Compute HMAC-SHA256 of that string using the secret.
 // 4. Compare the hex digest against `v1`.
 // 5. Reject requests where the timestamp is more than a few minutes old.
+//
+// Requires an API key with the `admin` role; other roles get `403 Forbidden`.
 func (r *WebhookSecretService) Get(ctx context.Context, opts ...option.RequestOption) (res *WebhookSecret, err error) {
 	opts = slices.Concat(r.options, opts)
 	path := "v3/webhook-secret"
@@ -135,6 +139,8 @@ func (r *WebhookSecretService) Get(ctx context.Context, opts ...option.RequestOp
 //
 // Deletes the active signing secret. Webhook deliveries will continue but will no
 // longer include a `bem-signature` header until a new secret is generated.
+//
+// Requires an API key with the `admin` role; other roles get `403 Forbidden`.
 func (r *WebhookSecretService) Revoke(ctx context.Context, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)

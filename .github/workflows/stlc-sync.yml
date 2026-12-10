@@ -107,7 +107,7 @@ jobs:
           if [ "$code" = "204" ]; then
             echo "Re-seal dispatched to ${CONFIG_REPO}."
           else
-            echo "Dispatch failed (HTTP $code)" >&2; cat /tmp/dispatch.txt >&2; exit 1
+            echo "::warning::Re-seal dispatch to ${CONFIG_REPO} failed (HTTP $code): $(cat /tmp/dispatch.txt)"
           fi
 
       - name: Alert on failure

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.31.0](https://github.com/bem-team/bem-go-sdk/compare/v0.30.0...v0.31.0) (2026-12-12)
+
+
+### Features
+
+* **memory:** limit the entry files of one call to 100 MB ([3300233](https://github.com/bem-team/bem-go-sdk/commit/3300233e37361337ca387a71566a61d02816eb53))
+* multiple API key management and permission enforcement ([0fd5a4f](https://github.com/bem-team/bem-go-sdk/commit/0fd5a4fc4143afe68d89620a598b690de1ef24b9))
+
+
+### Bug Fixes
+
+* **ci:** warn instead of failing back-sync when the re-seal dispatch fails ([5080cae](https://github.com/bem-team/bem-go-sdk/commit/5080caed91e4efebcac0322ea9b23d5018cb1783))
+
 ## [0.30.0](https://github.com/bem-team/bem-go-sdk/compare/v0.29.0...v0.30.0) (2026-12-04)
 
 
